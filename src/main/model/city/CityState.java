@@ -1,5 +1,6 @@
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import model.buildings.Building;
 import observer.CityObserver;
 
 import java.util.ArrayList;
@@ -13,6 +14,8 @@ public class CityState {
     private double pollution;
     private double happiness;
     private int    tick;
+    private String         policyName;
+    private List<Building> buildings;
 
 
     @JsonIgnore
@@ -58,6 +61,11 @@ public class CityState {
     public void setPollution(double pollution)  { this.pollution  = clamp(pollution, 0, 100); }
     public void setHappiness(double happiness)  { this.happiness  = clamp(happiness, 0, 100); }
     public void setTick(int tick)               { this.tick       = tick; }
+    public void setPolicyName(String v)         { this.policyName = v; }
+    public void setBuildings(List<Building> v)  { this.buildings  = v; }
+
+    public String         getPolicyName() { return policyName; }
+    public List<Building> getBuildings()  { return buildings; }
 
     public void incrementTick() { this.tick++; }
 
