@@ -1,0 +1,79 @@
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import observer.CityObserver;
+
+import java.util.ArrayList;
+import java.util.List;
+
+
+public class CityState {
+
+    private double budget;
+    private int    population;
+    private double pollution;
+    private double happiness;
+    private int    tick;
+
+
+    @JsonIgnore
+    private List<CityObserver> observers = new ArrayList<>();
+
+    // Constructors 
+
+    /** Default constructor */
+    public CityState() {
+        this.budget     = 1000.0;
+        this.population = 0;
+        this.pollution  = 0.0;
+        this.happiness  = 50.0;
+        this.tick       = 0;
+    }
+
+    // Observer Pattern 
+
+    public void addObserver(CityObserver o)    { observers.add(o); }
+    public void removeObserver(CityObserver o) { observers.remove(o); }
+
+    public void notifyObservers() {
+        for (CityObserver o : observers) o.onCityUpdate(this);
+    }
+
+
+    // Helper funct. to mantain min<=val<=max
+
+    private double clamp(double val, double min, double max) {
+        return Math.max(min, Math.min(max, val));
+    }
+
+    // Getters / Setters
+
+    public double getBudget()     { return budget; }
+    public int    getPopulation() { return population; }
+    public double getPollution()  { return pollution; }
+    public double getHappiness()  { return happiness; }
+    public int    getTick()       { return tick; }
+
+    public void setBudget(double budget)        { this.budget     = budget; }
+    public void setPopulation(int population)   { this.population = Math.max(0, population); }
+    public void setPollution(double pollution)  { this.pollution  = clamp(pollution, 0, 100); }
+    public void setHappiness(double happiness)  { this.happiness  = clamp(happiness, 0, 100); }
+    public void setTick(int tick)               { this.tick       = tick; }
+
+    public void incrementTick() { this.tick++; }
+
+    @JsonIgnore // to be ignore in thecitylogic_save.json
+
+    // method to calculate the health based on pollution and budget
+    public double getCityHealth() {
+        double budgetScore = Math.min(50, Math.max(0, budget / 20.0));
+        return (happiness + (100 - pollution) + budgetScore) / 3.0;
+    }
+
+    @Override
+    public String toString() {
+        return String.format(
+            "Tick %d | Budget: %.1f | Pop: %d | Pollution: %.1f | Happiness: %.1f | Health: %.1f",
+            tick, budget, population, pollution, happiness, getCityHealth()
+        );
+    }
+}
