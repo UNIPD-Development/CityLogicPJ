@@ -20,12 +20,12 @@ public class PowerPlant extends Building {
     @Override
     public void applyEffect(CityState state, CityPolicy policy) {
         double pollution = policy.applyPollutionEffect(BASE_POLLUTION); 
-        
+
         state.setBudget(state.getBudget() - 5);
         state.setPollution(Math.min(100, state.getPollution() + pollution));
     }
 
-    /** Returns true — this entity enables nearby residential growth. */
-    @Override public boolean isPowerSource()  { return true; }
+  
+    @Override public boolean isPowerSource()  { return true; } // true because is a PowerSource
    //  @Override public String  getDescription() { return "Power Plant: enables residential growth, +pollution, -budget"; }
 }
