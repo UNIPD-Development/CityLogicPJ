@@ -1,11 +1,12 @@
 # SimCity Lite Engine Project
 **Software Engineering Exam Project — A.A. 2025-26**
-Università degli Studi di Padova
+
 Havaianas' group
+Giulio Fastro
 Giada Izzo
 Angela Muggioli
 Edoardo Ongaro
-Giulio Fastro
+
 
 
 ## 1. Descrizione del Progetto
@@ -28,8 +29,6 @@ Il progetto applica quattro pattern GoF/architetturali. La scelta di ciascuno è
 - Observer: `CityObserver` — Dashboard e logger ricevono aggiornamenti senza che il motore conosca la UI (Dependency Inversion)
 - MVC: `CityController` + `CityDashboard` -Separa la logica di dominio dalla presentazione; il dominio è testabile senza Swing 
 
-
-## 2. Requisiti di Sistema
 
 ## 2. Requisiti di Sistema
 
@@ -156,14 +155,14 @@ Nessuna API esterna di terze parti. L'applicazione è completamente self-contain
 
 Tutto il contenuto generato con AI è stato revisionato, compreso e motivato dal team.
 
-- **User Stories** — Bozza iniziale delle 12 storie tramite Claude;
+- **User Stories** — Bozza iniziale delle 12 storie tramite Claude Opus 4.7 adattivo;
   riviste e adattate dal team su Jira.
 
 - **Design UML** — Skeleton iniziale di class diagram e sequence
   diagrams; raffinati manualmente dal team.
 
-- **Codice** — Generazione boilerplate (building classes, Jackson
+- **Codice** — Claude Code - Generazione boilerplate (building classes, Jackson
   config, Swing layout); ogni classe è stata compresa e motivata.
 
-- **Unit Test** — Edge case per `SimulationEngineTest` e `PolicyTest`
+- **Unit Test** — Claude Code - Edge case per `SimulationEngineTest` e `PolicyTest`
   (es. budget negativo, griglia vuota).
