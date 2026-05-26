@@ -1,3 +1,4 @@
+package ui;
 
 import engine.SimulationEngine;
 import factory.BuildingFactory;
@@ -5,7 +6,7 @@ import factory.DefaultBuildingFactory;
 import model.buildings.Building;
 import model.city.CityState;
 import observer.CityObserver;
-import persistence.SaveManager;
+import persistance.SaveManager;
 import policy.GreenPolicy;
 import policy.IndustrialExpansionPolicy;
 

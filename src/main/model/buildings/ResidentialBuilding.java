@@ -1,3 +1,4 @@
+package model.buildings;
 
 import model.city.CityState;
 import policy.CityPolicy;
@@ -30,7 +31,7 @@ public class ResidentialBuilding extends Building {
 
     // check the PowerSource for the rule :  "population bonus is doubled when a PowerPlant exists within radius 3"
     @Override public boolean isPowerSource()  { return false; }
-    // @Override public String  getDescription() { return "House: +pop, -budget, +happiness"; }
+    @Override public String  getDescription() { return "House: +pop, -budget, +happiness"; }
 
     public boolean isPowered()          { return powered; }
     public void    setPowered(boolean p){ this.powered = p; }

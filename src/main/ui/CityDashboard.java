@@ -1,3 +1,4 @@
+package ui;
 
 import model.buildings.Building;
 import model.city.CityState;

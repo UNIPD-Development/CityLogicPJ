@@ -1,3 +1,5 @@
+package observer;
+
 import model.city.CityState;
 
 /**

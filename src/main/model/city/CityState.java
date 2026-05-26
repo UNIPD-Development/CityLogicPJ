@@ -1,3 +1,4 @@
+package model.city;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import model.buildings.Building;

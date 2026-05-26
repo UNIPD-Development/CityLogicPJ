@@ -34,5 +34,5 @@ public class IndustrialBuilding extends Building {
     }
 
     @Override public boolean isPowerSource()  { return false; }
-   // @Override public String  getDescription() { return "Factory: +budget, +pollution, -happiness"; } 
+   @Override public String  getDescription() { return "Factory: +budget, +pollution, -happiness"; } 
 }

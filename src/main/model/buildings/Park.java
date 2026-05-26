@@ -1,3 +1,4 @@
+package model.buildings;
 
 import model.city.CityState;
 import policy.CityPolicy;
@@ -23,5 +24,5 @@ public class Park extends Building {
     }
 
     @Override public boolean isPowerSource()  { return false; }
-   // @Override public String  getDescription() { return "Park: +happiness, -budget, -pollution"; }
+   @Override public String  getDescription() { return "Park: +happiness, -budget, -pollution"; }
 }

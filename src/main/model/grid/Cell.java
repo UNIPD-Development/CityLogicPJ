@@ -1,3 +1,4 @@
+package model.grid;
 
 import model.buildings.Building;
 

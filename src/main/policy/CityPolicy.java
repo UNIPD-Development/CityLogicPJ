@@ -1,3 +1,5 @@
+package policy;
+
 //CityPolicy interface.
 
 public interface CityPolicy {

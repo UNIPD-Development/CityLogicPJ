@@ -1,3 +1,4 @@
+package model.buildings;
 
 import model.city.CityState;
 import policy.CityPolicy;
@@ -27,5 +28,5 @@ public class PowerPlant extends Building {
 
   
     @Override public boolean isPowerSource()  { return true; } // true because is a PowerSource
-   //  @Override public String  getDescription() { return "Power Plant: enables residential growth, +pollution, -budget"; }
+   @Override public String  getDescription() { return "Power Plant: enables residential growth, +pollution, -budget"; }
 }

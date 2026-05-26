@@ -1,3 +1,4 @@
+package model.buildings;
 
 import model.city.CityState;
 import policy.CityPolicy;
@@ -17,9 +18,9 @@ public class Road extends Building {
     @Override
     public void applyEffect(CityState state, CityPolicy policy) {
         state.setBudget(state.getBudget() - 1);
-        state.setHappiness(state.getHappiness()+ 0.5)
+        state.setHappiness(state.getHappiness()+ 0.5);
     }
 
     @Override public boolean isPowerSource()  { return false; }
-    //@Override public String  getDescription() { return "Road: connectivity, -budget"; }
+    @Override public String  getDescription() { return "Road: connectivity, -budget"; }
 }
