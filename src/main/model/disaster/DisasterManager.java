@@ -10,20 +10,35 @@ import java.util.Random;
 
 public class DisasterManager {
 
-    private static final double HEAT_WAVE_PROB      = 0.30;
-    private static final double FIRE_PROB           = 0.20;
-    private static final double ECONOMIC_CRASH_PROB = 0.15;
+    private static final double HEAT_WAVE_PROB      = 0.05;
+    private static final double FIRE_PROB           = 0.05;
+    private static final double ECONOMIC_CRASH_PROB = 0.05;
 
     private static final int HEAT_WAVE_DURATION      = 2;
     private static final int ECONOMIC_CRASH_DURATION = 3;
+    private static final int FIRE_DURATION            = 1;
 
     private int heatWaveTicks      = 0;
     private int economicCrashTicks = 0;
+    private int fireTicks          = 0;
 
     private final Random random = new Random();
 
     public List<String> processTick(CityState state, List<Building> buildings, UrbanGrid grid) {
         List<String> events = new ArrayList<>();
+
+        // Tick down active fire
+        if (fireTicks > 0) {
+            fireTicks--;
+            int pop = state.getPopulation();
+            if (pop > 0) {
+                int killed = Math.max(1, (int)(pop * 0.05));
+                state.setPopulation(Math.max(0, pop - killed));
+                state.setHappiness(Math.max(0, state.getHappiness() - 5));
+                events.add("[FIRE] Still burning! -" + killed + " pop, -5 happiness"
+                    + (fireTicks > 0 ? " (" + fireTicks + " ticks left)" : " (extinguished)"));
+            }
+        }
 
         // Tick down active heat wave
         if (heatWaveTicks > 0) {
@@ -45,13 +60,13 @@ public class DisasterManager {
         if (!isAnyDisasterActive()) {
             double roll = random.nextDouble();
             if (roll < FIRE_PROB) {
-                // Fire: kills population and destroys a random building
+                fireTicks = FIRE_DURATION;
                 int pop = state.getPopulation();
                 if (pop > 0) {
                     int killed = Math.max(1, (int)(pop * (0.10 + random.nextDouble() * 0.20)));
                     state.setPopulation(Math.max(0, pop - killed));
                     state.setHappiness(Math.max(0, state.getHappiness() - 15));
-                    events.add("[DISASTER] FIRE! -" + killed + " population, -15 happiness!");
+                    events.add("[DISASTER] FIRE! -" + killed + " pop, -15 happiness! Burns for " + FIRE_DURATION + " ticks!");
                 }
                 if (!buildings.isEmpty()) {
                     Building burned = buildings.get(random.nextInt(buildings.size()));
@@ -71,9 +86,11 @@ public class DisasterManager {
         return events;
     }
 
+    public boolean isFireActive()          { return fireTicks > 0; }
     public boolean isHeatWaveActive()      { return heatWaveTicks > 0; }
     public boolean isEconomicCrashActive() { return economicCrashTicks > 0; }
-    public boolean isAnyDisasterActive()   { return heatWaveTicks > 0 || economicCrashTicks > 0; }
+    public boolean isAnyDisasterActive()   { return fireTicks > 0 || heatWaveTicks > 0 || economicCrashTicks > 0; }
+    public int getFireTicks()              { return fireTicks; }
     public int getHeatWaveTicks()          { return heatWaveTicks; }
     public int getEconomicCrashTicks()     { return economicCrashTicks; }
 }
