@@ -59,7 +59,7 @@ public class CityState {
     public double getEnergy()     { return energy; }
     public int    getTick()       { return tick; }
 
-    public void setBudget(double budget)        { this.budget     = budget; }
+    public void setBudget(double budget)        { this.budget     = Math.max(0, budget); }
     public void setPopulation(int population)   { this.population = Math.max(0, population); }
     public void setPollution(double pollution)  { this.pollution  = clamp(pollution, 0, 100); }
     public void setHappiness(double happiness)  { this.happiness  = clamp(happiness, 0, 100); }
