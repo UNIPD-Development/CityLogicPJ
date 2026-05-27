@@ -3,6 +3,7 @@ package engine;
 import model.buildings.Building;
 import model.buildings.ResidentialBuilding;
 import model.city.CityState;
+import model.disaster.DisasterManager;
 import model.grid.UrbanGrid;
 import observer.CityObserver;
 import policy.CityPolicy;
@@ -26,8 +27,9 @@ public class SimulationEngine {
     private final CityState  state;
     private CityPolicy       policy;
 
-    // Registered observers
-    private final List<CityObserver> observers = new ArrayList<>();
+    private final List<CityObserver>  observers       = new ArrayList<>();
+    private final DisasterManager     disasterManager = new DisasterManager();
+    private       List<String>        lastDisasterEvents = new ArrayList<>();
 
     // Constructor 
 
@@ -53,6 +55,21 @@ public class SimulationEngine {
         for (Building b : buildings) {
             b.applyEffect(state, policy);
         }
+
+        // Process random disasters
+        lastDisasterEvents = disasterManager.processTick(state, buildings, grid);
+        for (String ev : lastDisasterEvents) System.out.println(ev);
+
+        // Energy balance: PowerPlant produces, buildings consume.
+        // During heat wave: consumption x2, production /2.
+        boolean heatWave = disasterManager.isHeatWaveActive();
+        double production   = buildings.stream().mapToDouble(Building::getEnergyProduction).sum();
+        double consumption  = buildings.stream().mapToDouble(Building::getEnergyConsumption).sum();
+        if (heatWave) {
+            production  /= 2.0;
+            consumption *= 2.0;
+        }
+        state.setEnergy(state.getEnergy() + production - consumption); // setEnergy clamps to >= 0
 
         /*  Natural drift
          Pollution - 1% per tick 
@@ -88,6 +105,8 @@ public class SimulationEngine {
 
     //  Accessors Methods
 
-    public UrbanGrid getGrid()   { return grid;  }
-    public CityState getState()  { return state; }
+    public UrbanGrid        getGrid()               { return grid; }
+    public CityState        getState()              { return state; }
+    public DisasterManager  getDisasterManager()    { return disasterManager; }
+    public List<String>     getLastDisasterEvents() { return lastDisasterEvents; }
 }
