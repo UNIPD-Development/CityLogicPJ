@@ -47,10 +47,10 @@ public class CityDashboard extends JFrame implements CityObserver {
     private static final int  CELL_SIZE      = 28;
     private static final int  CONTROL_WIDTH  = 220;
     private static final Color PANEL_BG      = new Color(0xF0F2F5);
-    private static final Color HEADER_BG     = new Color(0x263238);
+    private static final Color HEADER_BG     = new Color(0xF0F2F5);
 
     // UI components
-    private JLabel    lblBudget, lblPop, lblPollution, lblHappiness, lblTick, lblPolicy, lblHealth, lblEnergy, lblDisaster;
+    private JLabel    lblBudget, lblPop, lblPollution, lblHappiness, lblTick, lblPolicy, lblHealth, lblEnergy, lblDisaster, lblDisasterPanel;
     private JPanel    gridPanel;
     private JTextArea logArea;
     private JButton[] gridButtons;
@@ -93,16 +93,40 @@ public class CityDashboard extends JFrame implements CityObserver {
         setLayout(new BorderLayout(4, 4));
         getContentPane().setBackground(PANEL_BG);
 
+        add(buildHeaderPanel(), BorderLayout.NORTH);
         add(buildCenterPanel(), BorderLayout.CENTER);
         add(buildLogPanel(),    BorderLayout.SOUTH);
     }
 
-    
+    // ── Header status bar ────────────────────────────────────────────────────
+    private JPanel buildHeaderPanel() {
+        JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT, 14, 5));
+        bar.setBackground(HEADER_BG);
+        
+        lblDisaster  = statLabel("");
+        lblTick      = statLabel("Tick: 0");
+        lblBudget    = statLabel("Budget: 1000");
+        lblPop       = statLabel("Pop: 0");
+        lblPollution = statLabel("Poll: 0.0");
+        lblHappiness = statLabel("Hap: 50.0");
+        lblHealth    = statLabel("Health: 0.0");
+        lblEnergy    = statLabel("Energy: 0.0");
+        lblPolicy    = statLabel("Policy: Green");
+        lblTick.setForeground(new Color(0xF0F2F5));
+        lblBudget.setForeground(new Color(0xF0F2F5));
+        lblPop.setForeground(new Color(0xF0F2F5));
+        lblPollution.setForeground(new Color(0xF0F2F5));
+        lblHappiness.setForeground(new Color(0xF0F2F5));
+        lblHealth.setForeground(new Color(0xF0F2F5));
+        lblEnergy.setForeground(new Color(0xF0F2F5));
+        lblPolicy.setForeground(new Color(0xF0F2F5));
+        lblDisaster.setForeground(new Color(0xF0F2F5));
 
-    private JLabel hiddenLabel() {
-        JLabel l = new JLabel();
-        l.setVisible(false);
-        return l;
+        for (JLabel l : new JLabel[]{lblDisaster, lblTick, lblBudget, lblPop, lblPollution,
+                                      lblHappiness, lblHealth, lblEnergy, lblPolicy }) {
+            bar.add(l);
+        }
+        return bar;
     }
 
     private JLabel statLabel(String text) {
@@ -146,8 +170,8 @@ public class CityDashboard extends JFrame implements CityObserver {
                         if (SwingUtilities.isRightMouseButton(e)) {
                             handleRemove(row, col);
                         } else {
-                            isDragging = true;
                             handlePlace(row, col);
+                            isDragging = true;
                         }
                     }
                     @Override
@@ -189,6 +213,17 @@ public class CityDashboard extends JFrame implements CityObserver {
         p.setBackground(PANEL_BG);
         p.setBorder(new EmptyBorder(8, 12, 8, 12));
         p.setPreferredSize(new Dimension(CONTROL_WIDTH, 0));
+
+        // ── Disasters ──
+        p.add(centeredSectionLabel("Disasters"));
+        p.add(Box.createVerticalStrut(4));
+        lblDisasterPanel = new JLabel("No active disaster", SwingConstants.CENTER);
+        lblDisasterPanel.setFont(appFont(FONT_PLAIN, BASE_SIZE));
+        lblDisasterPanel.setForeground(new Color(0x607D8B));
+        lblDisasterPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        lblDisasterPanel.setMaximumSize(new Dimension(CONTROL_WIDTH, 20));
+        p.add(lblDisasterPanel);
+        p.add(Box.createVerticalStrut(14));
 
         // ── Building type ──
         p.add(centeredSectionLabel("Building Type"));
@@ -358,7 +393,7 @@ public class CityDashboard extends JFrame implements CityObserver {
                                     RenderingHints.VALUE_ANTIALIAS_ON);
                 int w = getWidth(), h = getHeight();
                 int arc = h;
-                g2.setColor(isSelected() ? new Color(0x34C759) : new Color(0xD1D1D6));
+                g2.setColor(isSelected() ? new Color(0x1A237E) : new Color(0xD1D1D6));
                 g2.fillRoundRect(0, 0, w, h, arc, arc);
                 int diameter = h - 4;
                 int x = isSelected() ? w - diameter - 2 : 2;
@@ -408,7 +443,7 @@ public class CityDashboard extends JFrame implements CityObserver {
 
         // Header
         statsTable.getTableHeader().setFont(appFont(FONT_BOLD, BASE_SIZE));
-        statsTable.getTableHeader().setBackground(HEADER_BG);
+        statsTable.getTableHeader().setBackground(new Color(0x1A237E));
         statsTable.getTableHeader().setForeground(Color.WHITE);
         statsTable.getTableHeader().setReorderingAllowed(false);
 
@@ -498,8 +533,15 @@ public class CityDashboard extends JFrame implements CityObserver {
     private void handlePlace(int row, int col) {
         String err = controller.placeBuilding(selectedType, row, col);
         if (err != null) {
-            // Silent during drag to avoid flooding the log
-            if (!isDragging) log("Cannot place: " + err);
+            if (err.startsWith("budget:")) {
+                // Always show budget errors, never flood with duplicates during drag
+                if (!isDragging) {
+                    String[] parts = err.split(":");
+                    log("⚠ You can't build a " + selectedType + " — Budget: " + parts[1] + "  Costo: " + parts[3]);
+                }
+            } else if (!isDragging) {
+                log("Cannot place: " + err);
+            }
         } else {
             refreshCell(row, col);
             String crashNote = controller.isEconomicCrashActive() ? " [CRASH: cost x2]" : "";
@@ -521,32 +563,32 @@ public class CityDashboard extends JFrame implements CityObserver {
         SwingUtilities.invokeLater(() -> {
             currentTick = state.getTick();
 
-            lblTick.setText(      "Tick: "   + state.getTick());
-            lblBudget.setText(    "Budget: " + String.format("%.0f", state.getBudget()));
-            lblPop.setText(       "Pop: "    + state.getPopulation());
-            lblPollution.setText( "Poll: "   + String.format("%.1f", state.getPollution()));
-            lblHappiness.setText( "Hap: "    + String.format("%.1f", state.getHappiness()));
-            lblHealth.setText(    "Health: " + String.format("%.1f", state.getCityHealth()));
-            lblEnergy.setText(    "Energy: " + String.format("%.1f", state.getEnergy()));
-            lblPolicy.setText(    "Policy: " + controller.getCurrentPolicyName());
+          
 
             // Update disaster status label
             java.util.List<String> active = new java.util.ArrayList<>();
+            if (controller.getEngine().getDisasterManager().isFireActive())
+                active.add("FIRE (" + controller.getEngine().getDisasterManager().getFireTicks() + "t)");
             if (controller.getEngine().getDisasterManager().isHeatWaveActive())
                 active.add("HEAT WAVE (" + controller.getEngine().getDisasterManager().getHeatWaveTicks() + "t)");
             if (controller.getEngine().getDisasterManager().isEconomicCrashActive())
                 active.add("CRASH (" + controller.getEngine().getDisasterManager().getEconomicCrashTicks() + "t)");
             lblDisaster.setText(active.isEmpty() ? "" : "! " + String.join(" | ", active));
+            if (lblDisasterPanel != null)
+                lblDisasterPanel.setText(active.isEmpty() ? "No active disaster" : String.join(" | ", active));
+            if (lblDisasterPanel != null)
+                lblDisasterPanel.setForeground(active.isEmpty() ? new Color(0x607D8B) : new Color(0xE53935));
             lblPolicy.setText(    "Policy: " + controller.getCurrentPolicyName());
 
-            if (statsTableModel != null) {
+         
+               
                 statsTableModel.setValueAt(String.format("%.0f",  state.getBudget()),      0, 1);
                 statsTableModel.setValueAt(String.valueOf(state.getPopulation()),           1, 1);
                 statsTableModel.setValueAt(String.format("%.1f",  state.getPollution()),   2, 1);
                 statsTableModel.setValueAt(String.format("%.1f",  state.getHappiness()),   3, 1);
                 statsTableModel.setValueAt(String.format("%.1f",  state.getCityHealth()),  4, 1);
                 statsTableModel.setValueAt(String.format("%.1f",  state.getEnergy()),      5, 1);
-            }
+            
 
             // Repaint tick button so badge updates
             if (btnNextTick != null) btnNextTick.repaint();

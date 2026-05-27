@@ -44,7 +44,7 @@ public class CityController {
             int cost = b.getPlacementCost();
             if (engine.getDisasterManager().isEconomicCrashActive()) cost *= 2;
             if (engine.getState().getBudget() < cost)
-                return "Insufficient budget — cost: " + cost;
+                return "budget:" + (int) engine.getState().getBudget() + ":cost:" + cost;
             engine.getGrid().place(b);
             engine.getState().setBudget(engine.getState().getBudget() - cost);
             return null;
