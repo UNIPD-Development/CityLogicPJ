@@ -93,46 +93,11 @@ public class CityDashboard extends JFrame implements CityObserver {
         setLayout(new BorderLayout(4, 4));
         getContentPane().setBackground(PANEL_BG);
 
-        add(buildStatsPanel(),  BorderLayout.NORTH);
         add(buildCenterPanel(), BorderLayout.CENTER);
         add(buildLogPanel(),    BorderLayout.SOUTH);
     }
 
-    //  Slim header
-    private JPanel buildStatsPanel() {
-        JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 8));
-        p.setBackground(HEADER_BG);
-
-        lblTick      = statLabel("Tick: 0");
-        lblBudget    = statLabel("Budget: 1000");
-        lblPop       = statLabel("Population: 0");
-        lblPollution = statLabel("Pollution: 0.0");
-        lblHappiness = statLabel("Happiness: 50.0");
-        lblHealth    = statLabel("Health: 0.0");
-        lblEnergy    = statLabel("Energy: 0.0");
-        lblEnergy.setForeground(new Color(0xFFC107));
-        lblPolicy    = statLabel("Policy: GreenPolicy");
-        lblDisaster  = statLabel("");
-        lblDisaster.setForeground(new Color(0xFF5722));
-
-        for (JLabel l : new JLabel[]{lblTick, lblBudget, lblPop, lblPollution, lblHappiness, lblHealth, lblEnergy, lblPolicy, lblDisaster})
-            p.add(l);
-        JLabel title = new JLabel("CityLogic");
-        title.setForeground(Color.WHITE);
-        title.setFont(appFont(FONT_BOLD, BASE_SIZE + 2));
-        p.add(title);
-
-        // Hidden labels — required by onCityUpdate()
-        lblTick      = hiddenLabel();
-        lblPolicy    = hiddenLabel();
-        lblBudget    = hiddenLabel();
-        lblPop       = hiddenLabel();
-        lblPollution = hiddenLabel();
-        lblHappiness = hiddenLabel();
-        lblHealth    = hiddenLabel();
-
-        return p;
-    }
+    
 
     private JLabel hiddenLabel() {
         JLabel l = new JLabel();
@@ -276,9 +241,6 @@ public class CityDashboard extends JFrame implements CityObserver {
         p.add(Box.createVerticalStrut(4));
         p.add(buildStatsTable());
 
-        p.add(Box.createVerticalStrut(16));
-        p.add(buildStatsTable());
-
         p.add(Box.createVerticalGlue());
         return p;
     }
@@ -369,7 +331,7 @@ public class CityDashboard extends JFrame implements CityObserver {
         JLabel lbl = new JLabel(label);
         lbl.setFont(appFont(FONT_PLAIN, BASE_SIZE));
 
-        JToggleButton toggle = createIOSToggle(isGreen);
+        JToggleButton toggle = createToggle(isGreen);
         toggle.addActionListener(e -> {
             if (!toggle.isSelected()) {
                 toggle.setSelected(true);
@@ -387,7 +349,7 @@ public class CityDashboard extends JFrame implements CityObserver {
         return row;
     }
 
-    private JToggleButton createIOSToggle(boolean initiallyOn) {
+    private JToggleButton createToggle(boolean initiallyOn) {
         JToggleButton t = new JToggleButton() {
             @Override
             protected void paintComponent(Graphics g) {
@@ -435,7 +397,8 @@ public class CityDashboard extends JFrame implements CityObserver {
             {"Population", "0"},
             {"Pollution",  "0.0"},
             {"Happiness",  "50.0"},
-            {"Health",     "0.0"}
+            {"Health",     "0.0"},
+            {"Energy",     "0.0"}
         };
         for (String[] row : rows) statsTableModel.addRow(row);
 
@@ -582,6 +545,7 @@ public class CityDashboard extends JFrame implements CityObserver {
                 statsTableModel.setValueAt(String.format("%.1f",  state.getPollution()),   2, 1);
                 statsTableModel.setValueAt(String.format("%.1f",  state.getHappiness()),   3, 1);
                 statsTableModel.setValueAt(String.format("%.1f",  state.getCityHealth()),  4, 1);
+                statsTableModel.setValueAt(String.format("%.1f",  state.getEnergy()),      5, 1);
             }
 
             // Repaint tick button so badge updates
