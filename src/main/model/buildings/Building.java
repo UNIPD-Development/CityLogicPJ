@@ -1,5 +1,6 @@
 package model.buildings;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import model.city.CityState;
@@ -43,8 +44,10 @@ public abstract class Building {
 
     public abstract void applyEffect(CityState state, CityPolicy policy);
 
+    @JsonIgnore
     public abstract boolean isPowerSource();
 
+    @JsonIgnore
     public abstract String getDescription();
 
     // Getters / Setters
