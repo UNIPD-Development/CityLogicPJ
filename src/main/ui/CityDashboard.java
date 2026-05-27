@@ -140,6 +140,13 @@ public class CityDashboard extends JFrame implements CityObserver {
         return l;
     }
 
+    private JLabel statLabel(String text) {
+        JLabel l = new JLabel(text);
+        l.setForeground(Color.WHITE);
+        l.setFont(appFont(FONT_PLAIN, BASE_SIZE));
+        return l;
+    }
+
     //  Center: grid + controls 
     private JPanel buildCenterPanel() {
         JPanel center = new JPanel(new BorderLayout(4, 4));
