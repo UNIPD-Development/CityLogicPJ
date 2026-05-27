@@ -7,6 +7,8 @@ import observer.CityObserver;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import javax.swing.border.TitledBorder;
+import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -39,6 +41,9 @@ public class CityDashboard extends JFrame implements CityObserver {
     private final CityController controller;
     private String selectedType = "residential";
 
+    // Stats table (bottom-right panel)
+    private DefaultTableModel statsTableModel;
+
     // Constructor 
 
     public CityDashboard(CityController controller) {
@@ -62,21 +67,23 @@ public class CityDashboard extends JFrame implements CityObserver {
         add(buildLogPanel(),     BorderLayout.SOUTH);
     }
 
-    // Stats bar at top
+    // Compact header bar at top — only Tick and Policy
     private JPanel buildStatsPanel() {
         JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 6));
         p.setBackground(new Color(0x263238));
 
-        lblTick      = statLabel("Tick: 0");
-        lblBudget    = statLabel("Budget: 1000");
-        lblPop       = statLabel("Population: 0");
-        lblPollution = statLabel("Pollution: 0.0");
-        lblHappiness = statLabel("Happiness: 50.0");
-        lblHealth    = statLabel("Health: 0.0");
-        lblPolicy    = statLabel("Policy: GreenPolicy");
+        lblTick   = statLabel("Tick: 0");
+        lblPolicy = statLabel("Policy: GreenPolicy");
 
-        for (JLabel l : new JLabel[]{lblTick, lblBudget, lblPop, lblPollution, lblHappiness, lblHealth, lblPolicy})
-            p.add(l);
+        // Hidden labels kept for compatibility with onCityUpdate
+        lblBudget    = new JLabel(); lblBudget.setVisible(false);
+        lblPop       = new JLabel(); lblPop.setVisible(false);
+        lblPollution = new JLabel(); lblPollution.setVisible(false);
+        lblHappiness = new JLabel(); lblHappiness.setVisible(false);
+        lblHealth    = new JLabel(); lblHealth.setVisible(false);
+
+        p.add(lblTick);
+        p.add(lblPolicy);
         return p;
     }
 
@@ -167,8 +174,65 @@ public class CityDashboard extends JFrame implements CityObserver {
             refreshGrid();
         }));
 
+        p.add(Box.createVerticalStrut(16));
+        p.add(buildStatsTable());
+
         p.add(Box.createVerticalGlue());
         return p;
+    }
+
+    private JPanel buildStatsTable() {
+        statsTableModel = new DefaultTableModel(
+            new Object[]{"Metric", "Value"}, 0) {
+            @Override public boolean isCellEditable(int r, int c) { return false; }
+        };
+
+        // Initial rows
+        String[][] rows = {
+            {"Budget",     "1000"},
+            {"Population", "0"},
+            {"Pollution",  "0.0"},
+            {"Happiness",  "50.0"},
+            {"Health",     "0.0"}
+        };
+        for (String[] row : rows) statsTableModel.addRow(row);
+
+        JTable table = new JTable(statsTableModel);
+        table.setFont(new Font("Monospaced", Font.PLAIN, 11));
+        table.setRowHeight(22);
+        table.getTableHeader().setFont(new Font("Arial", Font.BOLD, 11));
+        table.getTableHeader().setBackground(new Color(0x263238));
+        table.getTableHeader().setForeground(Color.WHITE);
+        table.setBackground(new Color(0xF5F5F5));
+        table.getColumnModel().getColumn(0).setPreferredWidth(80);
+        table.getColumnModel().getColumn(1).setPreferredWidth(70);
+
+        // Alternate row colour
+        table.setDefaultRenderer(Object.class, new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable t, Object val,
+                    boolean sel, boolean focus, int row, int col) {
+                super.getTableCellRendererComponent(t, val, sel, focus, row, col);
+                setBackground(row % 2 == 0 ? new Color(0xECEFF1) : Color.WHITE);
+                if (col == 1) setHorizontalAlignment(SwingConstants.RIGHT);
+                else          setHorizontalAlignment(SwingConstants.LEFT);
+                return this;
+            }
+        });
+
+        JScrollPane scroll = new JScrollPane(table);
+        scroll.setPreferredSize(new Dimension(160, 140));
+        scroll.setMaximumSize(new Dimension(160, 140));
+
+        JPanel wrapper = new JPanel(new BorderLayout());
+        wrapper.setAlignmentX(Component.LEFT_ALIGNMENT);
+        TitledBorder border = BorderFactory.createTitledBorder(
+            BorderFactory.createLineBorder(new Color(0x263238), 1),
+            "City Stats");
+        border.setTitleFont(new Font("Arial", Font.BOLD, 11));
+        wrapper.setBorder(border);
+        wrapper.add(scroll, BorderLayout.CENTER);
+        return wrapper;
     }
 
     private JLabel sectionLabel(String text) {
@@ -221,7 +285,6 @@ public class CityDashboard extends JFrame implements CityObserver {
         }
     }
 
-    //Observer callback 
     @Override
     public void onCityUpdate(CityState state) {
         SwingUtilities.invokeLater(() -> {
@@ -232,6 +295,16 @@ public class CityDashboard extends JFrame implements CityObserver {
             lblHappiness.setText( "Hap: "        + String.format("%.1f", state.getHappiness()));
             lblHealth.setText(    "Health: "     + String.format("%.1f", state.getCityHealth()));
             lblPolicy.setText(    "Policy: "     + controller.getCurrentPolicyName());
+
+            // Refresh stats table
+            if (statsTableModel != null) {
+                statsTableModel.setValueAt(String.format("%.0f",  state.getBudget()),      0, 1);
+                statsTableModel.setValueAt(String.valueOf(state.getPopulation()),           1, 1);
+                statsTableModel.setValueAt(String.format("%.1f",  state.getPollution()),   2, 1);
+                statsTableModel.setValueAt(String.format("%.1f",  state.getHappiness()),   3, 1);
+                statsTableModel.setValueAt(String.format("%.1f",  state.getCityHealth()),  4, 1);
+            }
+
             refreshGrid();
             log(state.toString());
         });
