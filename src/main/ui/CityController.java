@@ -36,11 +36,17 @@ public class CityController {
         engine.tick();
     }
 
-    // Places a building of the given type at (row, col)
+    // Places a building of the given type at (row, col), deducting its cost from budget.
+    // During an economic crash the cost is doubled.
     public String placeBuilding(String type, int row, int col) {
         try {
             Building b = factory.create(type, row, col);
+            int cost = b.getPlacementCost();
+            if (engine.getDisasterManager().isEconomicCrashActive()) cost *= 2;
+            if (engine.getState().getBudget() < cost)
+                return "Insufficient budget — cost: " + cost;
             engine.getGrid().place(b);
+            engine.getState().setBudget(engine.getState().getBudget() - cost);
             return null;
         } catch (IllegalArgumentException e) {
             return e.getMessage();
@@ -95,4 +101,6 @@ public class CityController {
     public SimulationEngine getEngine()         { return engine; }
     public String getCurrentPolicyName()        { return engine.getPolicy().getName(); }
     public Building getBuildingAt(int r, int c) { return engine.getGrid().getCell(r, c).getBuilding(); }
+    public java.util.List<String> getLastDisasterEvents() { return engine.getLastDisasterEvents(); }
+    public boolean isEconomicCrashActive()      { return engine.getDisasterManager().isEconomicCrashActive(); }
 }

@@ -30,7 +30,7 @@ public class CityDashboard extends JFrame implements CityObserver {
     private static final int CELL_SIZE = 28;
 
     // UI components
-    private JLabel    lblBudget, lblPop, lblPollution, lblHappiness, lblTick, lblPolicy, lblHealth;
+    private JLabel    lblBudget, lblPop, lblPollution, lblHappiness, lblTick, lblPolicy, lblHealth, lblEnergy, lblDisaster;
     private JPanel    gridPanel;
     private JTextArea logArea;
     private JButton[] gridButtons;
@@ -73,9 +73,13 @@ public class CityDashboard extends JFrame implements CityObserver {
         lblPollution = statLabel("Pollution: 0.0");
         lblHappiness = statLabel("Happiness: 50.0");
         lblHealth    = statLabel("Health: 0.0");
+        lblEnergy    = statLabel("Energy: 0.0");
+        lblEnergy.setForeground(new Color(0xFFC107));
         lblPolicy    = statLabel("Policy: GreenPolicy");
+        lblDisaster  = statLabel("");
+        lblDisaster.setForeground(new Color(0xFF5722));
 
-        for (JLabel l : new JLabel[]{lblTick, lblBudget, lblPop, lblPollution, lblHappiness, lblHealth, lblPolicy})
+        for (JLabel l : new JLabel[]{lblTick, lblBudget, lblPop, lblPollution, lblHappiness, lblHealth, lblEnergy, lblPolicy, lblDisaster})
             p.add(l);
         return p;
     }
@@ -209,7 +213,8 @@ public class CityDashboard extends JFrame implements CityObserver {
             log("Cannot place: " + err);
         } else {
             refreshCell(row, col);
-            log("Placed " + selectedType + " at [" + row + "," + col + "]");
+            String crashNote = controller.isEconomicCrashActive() ? " [CRASH: cost x2]" : "";
+            log("Placed " + selectedType + " at [" + row + "," + col + "]" + crashNote);
         }
     }
 
@@ -221,19 +226,29 @@ public class CityDashboard extends JFrame implements CityObserver {
         }
     }
 
-    //Observer callback 
     @Override
     public void onCityUpdate(CityState state) {
         SwingUtilities.invokeLater(() -> {
-            lblTick.setText(      "Tick: "       + state.getTick());
-            lblBudget.setText(    "Budget: "     + String.format("%.0f", state.getBudget()));
-            lblPop.setText(       "Pop: "        + state.getPopulation());
-            lblPollution.setText( "Poll: "       + String.format("%.1f", state.getPollution()));
-            lblHappiness.setText( "Hap: "        + String.format("%.1f", state.getHappiness()));
-            lblHealth.setText(    "Health: "     + String.format("%.1f", state.getCityHealth()));
-            lblPolicy.setText(    "Policy: "     + controller.getCurrentPolicyName());
+            lblTick.setText(      "Tick: "   + state.getTick());
+            lblBudget.setText(    "Budget: " + String.format("%.0f", state.getBudget()));
+            lblPop.setText(       "Pop: "    + state.getPopulation());
+            lblPollution.setText( "Poll: "   + String.format("%.1f", state.getPollution()));
+            lblHappiness.setText( "Hap: "    + String.format("%.1f", state.getHappiness()));
+            lblHealth.setText(    "Health: " + String.format("%.1f", state.getCityHealth()));
+            lblEnergy.setText(    "Energy: " + String.format("%.1f", state.getEnergy()));
+            lblPolicy.setText(    "Policy: " + controller.getCurrentPolicyName());
+
+            // Update disaster status label
+            java.util.List<String> active = new java.util.ArrayList<>();
+            if (controller.getEngine().getDisasterManager().isHeatWaveActive())
+                active.add("HEAT WAVE (" + controller.getEngine().getDisasterManager().getHeatWaveTicks() + "t)");
+            if (controller.getEngine().getDisasterManager().isEconomicCrashActive())
+                active.add("CRASH (" + controller.getEngine().getDisasterManager().getEconomicCrashTicks() + "t)");
+            lblDisaster.setText(active.isEmpty() ? "" : "! " + String.join(" | ", active));
+
             refreshGrid();
             log(state.toString());
+            for (String ev : controller.getLastDisasterEvents()) log(ev);
         });
     }
 
