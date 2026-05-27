@@ -5,7 +5,7 @@ package policy;
  
  /*  
     - Pollution modifier: ×0.70  (–30%)
-     - Income modifier:    ×0.90  (–10%)
+     - Income modifier:    ×0.80  (–20%)
  */
 public class GreenPolicy implements CityPolicy {
 
@@ -16,7 +16,7 @@ public class GreenPolicy implements CityPolicy {
 
     @Override
     public double applyIncomeEffect(double baseIncome) {
-        return baseIncome * 0.90;
+        return baseIncome * 0.80;
     }
 
     @Override

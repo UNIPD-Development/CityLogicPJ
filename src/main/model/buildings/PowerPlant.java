@@ -6,11 +6,11 @@ import policy.CityPolicy;
 /**
   Per-tick effect:
  - Budget     -5  (operating cost)
-  - Pollution  +8  (scaled by policy)
+  - Pollution  +2  (scaled by policy)
  */
 public class PowerPlant extends Building {
 
-    private static final double BASE_POLLUTION = 8.0;
+    private static final double BASE_POLLUTION = 2.0;
 
     public PowerPlant() {}
 

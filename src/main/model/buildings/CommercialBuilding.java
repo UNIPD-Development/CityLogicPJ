@@ -6,13 +6,13 @@ import policy.CityPolicy;
 /**
 Per-tick effect:
 - Budget     +8  (scaled by policy)
-- Pollution  +2  (scaled by policy)
+- Pollution  +1  (scaled by policy)
 - Happiness  +1
  */
 public class CommercialBuilding extends Building {
 
     private static final double BASE_INCOME    = 8.0;
-    private static final double BASE_POLLUTION = 2.0;
+    private static final double BASE_POLLUTION = 1.0;
 
     public CommercialBuilding() {}
 
