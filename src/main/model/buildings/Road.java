@@ -21,6 +21,8 @@ public class Road extends Building {
         state.setHappiness(state.getHappiness()+ 0.5);
     }
 
-    @Override public boolean isPowerSource()  { return false; }
-    @Override public String  getDescription() { return "Road: connectivity, -budget"; }
+    @Override public boolean isPowerSource()    { return false; }
+    @Override public String  getDescription()   { return "Road: connectivity, -budget"; }
+    @Override public int getEnergyConsumption() { return 0; }
+    @Override public int getPlacementCost()     { return 50; }
 }

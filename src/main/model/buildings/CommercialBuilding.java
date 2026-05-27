@@ -27,6 +27,8 @@ public class CommercialBuilding extends Building {
         state.setHappiness(Math.min(100, state.getHappiness() + 1));
     }
 
-    @Override public boolean isPowerSource()  { return false; }
-    @Override public String  getDescription() { return "Shop: +budget, +happiness, low pollution"; }
+    @Override public boolean isPowerSource()    { return false; }
+    @Override public String  getDescription()   { return "Shop: +budget, +happiness, low pollution"; }
+    @Override public int getEnergyConsumption() { return 4; }
+    @Override public int getPlacementCost()     { return 150; }
 }

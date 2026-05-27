@@ -26,7 +26,9 @@ public class PowerPlant extends Building {
         state.setPollution(Math.min(100, state.getPollution() + pollution));
     }
 
-  
-    @Override public boolean isPowerSource()  { return true; } // true because is a PowerSource
-   @Override public String  getDescription() { return "Power Plant: enables residential growth, +pollution, -budget"; }
+    @Override public boolean isPowerSource()    { return true; }
+    @Override public String  getDescription()   { return "Power Plant: enables residential growth, +pollution, -budget"; }
+    @Override public int     getEnergyConsumption() { return 1; }
+    @Override public int     getPlacementCost()     { return 300; }
+    @Override public double  getEnergyProduction()  { return 25.0; } // feeds ~7 average buildings
 }

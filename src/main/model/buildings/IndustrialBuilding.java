@@ -33,6 +33,8 @@ public class IndustrialBuilding extends Building {
         state.setHappiness(Math.max(0, state.getHappiness() - 2));
     }
 
-    @Override public boolean isPowerSource()  { return false; }
-   @Override public String  getDescription() { return "Factory: +budget, +pollution, -happiness"; } 
+    @Override public boolean isPowerSource()    { return false; }
+    @Override public String  getDescription()   { return "Factory: +budget, +pollution, -happiness"; }
+    @Override public int getEnergyConsumption() { return 8; }
+    @Override public int getPlacementCost()     { return 200; }
 }

@@ -50,6 +50,15 @@ public abstract class Building {
     @JsonIgnore
     public abstract String getDescription();
 
+    @JsonIgnore
+    public abstract int getEnergyConsumption();
+
+    @JsonIgnore
+    public abstract int getPlacementCost();
+
+    @JsonIgnore
+    public double getEnergyProduction() { return 0; }
+
     // Getters / Setters
 
     public int getRow()  { return row; }

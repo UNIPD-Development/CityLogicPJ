@@ -14,6 +14,7 @@ public class CityState {
     private int    population;
     private double pollution;
     private double happiness;
+    private double energy;
     private int    tick;
     private String         policyName;
     private List<Building> buildings;
@@ -55,12 +56,14 @@ public class CityState {
     public int    getPopulation() { return population; }
     public double getPollution()  { return pollution; }
     public double getHappiness()  { return happiness; }
+    public double getEnergy()     { return energy; }
     public int    getTick()       { return tick; }
 
     public void setBudget(double budget)        { this.budget     = budget; }
     public void setPopulation(int population)   { this.population = Math.max(0, population); }
     public void setPollution(double pollution)  { this.pollution  = clamp(pollution, 0, 100); }
     public void setHappiness(double happiness)  { this.happiness  = clamp(happiness, 0, 100); }
+    public void setEnergy(double energy)        { this.energy     = Math.max(0, energy); }
     public void setTick(int tick)               { this.tick       = tick; }
     public void setPolicyName(String v)         { this.policyName = v; }
     public void setBuildings(List<Building> v)  { this.buildings  = v; }
@@ -81,8 +84,8 @@ public class CityState {
     @Override
     public String toString() {
         return String.format(
-            "Tick %d | Budget: %.1f | Pop: %d | Pollution: %.1f | Happiness: %.1f | Health: %.1f",
-            tick, budget, population, pollution, happiness, getCityHealth()
+            "Tick %d | Budget: %.1f | Pop: %d | Poll: %.1f | Hap: %.1f | Energy: %.1f | Health: %.1f",
+            tick, budget, population, pollution, happiness, energy, getCityHealth()
         );
     }
 }

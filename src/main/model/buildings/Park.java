@@ -23,6 +23,8 @@ public class Park extends Building {
         state.setPollution(Math.max(0, state.getPollution() - 2));
     }
 
-    @Override public boolean isPowerSource()  { return false; }
-   @Override public String  getDescription() { return "Park: +happiness, -budget, -pollution"; }
+    @Override public boolean isPowerSource()    { return false; }
+    @Override public String  getDescription()   { return "Park: +happiness, -budget, -pollution"; }
+    @Override public int getEnergyConsumption() { return 0; }
+    @Override public int getPlacementCost()     { return 100; }
 }
