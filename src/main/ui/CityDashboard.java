@@ -7,6 +7,7 @@ import observer.CityObserver;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -17,7 +18,23 @@ import java.awt.event.MouseEvent;
  */
 public class CityDashboard extends JFrame implements CityObserver {
 
-    // Colour map for building types on the grid 
+    // ── Single font used everywhere ──────────────────────────────────────────
+    private static final String FONT_NAME   = "Segoe UI";
+    private static final int    FONT_PLAIN  = Font.PLAIN;
+    private static final int    FONT_BOLD   = Font.BOLD;
+    private static final int    BASE_SIZE   = 13;
+
+    // Emoji per tipo di edificio
+    private static final java.util.Map<String, String> BUILDING_EMOJI = java.util.Map.of(
+        "Residential", "🏠",
+        "Industrial",  "🏭",
+        "Commercial",  "🏪",
+        "PowerPlant",  "⚡",
+        "Park",        "🌳",
+        "Road",        "🛣️"
+    );
+
+    // Colour map for building types on the grid
     private static final java.util.Map<String, Color> BUILDING_COLORS = java.util.Map.of(
         "Residential", new Color(0x4CAF50),
         "Industrial",  new Color(0xFF5722),
@@ -27,7 +44,10 @@ public class CityDashboard extends JFrame implements CityObserver {
         "Road",        new Color(0x9E9E9E)
     );
 
-    private static final int CELL_SIZE = 28;
+    private static final int  CELL_SIZE      = 28;
+    private static final int  CONTROL_WIDTH  = 220;
+    private static final Color PANEL_BG      = new Color(0xF0F2F5);
+    private static final Color HEADER_BG     = new Color(0x263238);
 
     // UI components
     private JLabel    lblBudget, lblPop, lblPollution, lblHappiness, lblTick, lblPolicy, lblHealth;
@@ -36,11 +56,26 @@ public class CityDashboard extends JFrame implements CityObserver {
     private JButton[] gridButtons;
     private JComboBox<String> buildingSelector;
 
+    // Policy toggles
+    private JToggleButton toggleGreen;
+    private JToggleButton toggleIndustrial;
+
     private final CityController controller;
     private String selectedType = "residential";
 
-    // Constructor 
+    // Stats table
+    private DefaultTableModel statsTableModel;
+    private JTable            statsTable;
 
+    // Next Tick button with embedded tick counter
+    private JButton  btnNextTick;
+    private JLabel   lblTickBadge;
+    private int      currentTick = 0;
+
+    // Drag-to-paint state
+    private boolean isDragging = false;
+
+    // ── Constructor ───────────────────────────────────────────────────────────
     public CityDashboard(CityController controller) {
         super("CityLogic");
         this.controller = controller;
@@ -50,53 +85,58 @@ public class CityDashboard extends JFrame implements CityObserver {
         setVisible(true);
     }
 
-    //  Build UI 
+    // ── Build UI ──────────────────────────────────────────────────────────────
     private void buildUI() {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(900, 760);
+        setSize(980, 760);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(4, 4));
+        getContentPane().setBackground(PANEL_BG);
 
-        add(buildStatsPanel(),   BorderLayout.NORTH);
-        add(buildCenterPanel(),  BorderLayout.CENTER);
-        add(buildLogPanel(),     BorderLayout.SOUTH);
+        add(buildStatsPanel(),  BorderLayout.NORTH);
+        add(buildCenterPanel(), BorderLayout.CENTER);
+        add(buildLogPanel(),    BorderLayout.SOUTH);
     }
 
-    // Stats bar at top
+    // ── Slim header ───────────────────────────────────────────────────────────
     private JPanel buildStatsPanel() {
-        JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 6));
-        p.setBackground(new Color(0x263238));
+        JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 8));
+        p.setBackground(HEADER_BG);
 
-        lblTick      = statLabel("Tick: 0");
-        lblBudget    = statLabel("Budget: 1000");
-        lblPop       = statLabel("Population: 0");
-        lblPollution = statLabel("Pollution: 0.0");
-        lblHappiness = statLabel("Happiness: 50.0");
-        lblHealth    = statLabel("Health: 0.0");
-        lblPolicy    = statLabel("Policy: GreenPolicy");
+        JLabel title = new JLabel("CityLogic");
+        title.setForeground(Color.WHITE);
+        title.setFont(appFont(FONT_BOLD, BASE_SIZE + 2));
+        p.add(title);
 
-        for (JLabel l : new JLabel[]{lblTick, lblBudget, lblPop, lblPollution, lblHappiness, lblHealth, lblPolicy})
-            p.add(l);
+        // Hidden labels — required by onCityUpdate()
+        lblTick      = hiddenLabel();
+        lblPolicy    = hiddenLabel();
+        lblBudget    = hiddenLabel();
+        lblPop       = hiddenLabel();
+        lblPollution = hiddenLabel();
+        lblHappiness = hiddenLabel();
+        lblHealth    = hiddenLabel();
+
         return p;
     }
 
-    private JLabel statLabel(String text) {
-        JLabel l = new JLabel(text);
-        l.setForeground(Color.WHITE);
-        l.setFont(new Font("Monospaced", Font.PLAIN, 12));
+    private JLabel hiddenLabel() {
+        JLabel l = new JLabel();
+        l.setVisible(false);
         return l;
     }
 
-    // Center: grid + controls
+    // ── Center: grid + controls ───────────────────────────────────────────────
     private JPanel buildCenterPanel() {
         JPanel center = new JPanel(new BorderLayout(4, 4));
-        center.setBorder(new EmptyBorder(4, 4, 4, 4));
-        center.add(buildGridPanel(),   BorderLayout.CENTER);
+        center.setBackground(PANEL_BG);
+        center.setBorder(new EmptyBorder(6, 6, 6, 6));
+        center.add(buildGridPanel(),    BorderLayout.CENTER);
         center.add(buildControlPanel(), BorderLayout.EAST);
         return center;
     }
 
-    // 20x20 clickable grid
+    // ── 20×20 clickable + draggable grid ─────────────────────────────────────
     private JPanel buildGridPanel() {
         gridPanel = new JPanel(new GridLayout(UrbanGrid.SIZE, UrbanGrid.SIZE, 1, 1));
         gridPanel.setBackground(Color.DARK_GRAY);
@@ -109,104 +149,371 @@ public class CityDashboard extends JFrame implements CityObserver {
                 final int row = r, col = c;
                 JButton btn = new JButton();
                 btn.setPreferredSize(new Dimension(CELL_SIZE, CELL_SIZE));
-                btn.setMargin(new Insets(0,0,0,0));
-                btn.setFont(new Font("Arial", Font.BOLD, 8));
+                btn.setMargin(new Insets(0, 0, 0, 0));
+                // Slightly larger font to show emoji clearly
+                btn.setFont(new Font("Segoe UI Emoji", FONT_PLAIN, 14));
                 btn.setToolTipText("[" + r + "," + c + "]");
+
                 btn.addMouseListener(new MouseAdapter() {
-                    @Override public void mouseClicked(MouseEvent e) {
+                    @Override
+                    public void mousePressed(MouseEvent e) {
                         if (SwingUtilities.isRightMouseButton(e)) {
                             handleRemove(row, col);
                         } else {
+                            isDragging = true;
+                            handlePlace(row, col);
+                        }
+                    }
+                    @Override
+                    public void mouseReleased(MouseEvent e) {
+                        isDragging = false;
+                    }
+                    @Override
+                    public void mouseEntered(MouseEvent e) {
+                        // Paint while dragging (left button held)
+                        if (isDragging && SwingUtilities.isLeftMouseButton(e)) {
                             handlePlace(row, col);
                         }
                     }
                 });
+
                 gridButtons[r * UrbanGrid.SIZE + c] = btn;
                 gridPanel.add(btn);
             }
         }
+
         JScrollPane scroll = new JScrollPane(gridPanel);
-        JPanel wrap = new JPanel(new BorderLayout());
-        JLabel title = new JLabel("Urban Grid — Left click: place  |  Right click: remove", SwingConstants.CENTER);
-        title.setFont(new Font("Arial", Font.ITALIC, 11));
-        wrap.add(title, BorderLayout.NORTH);
+        JPanel wrap = new JPanel(new BorderLayout(0, 4));
+        wrap.setBackground(PANEL_BG);
+
+        JLabel hint = new JLabel(
+            "Urban Grid  —  Left click/drag: place   |   Right click: remove",
+            SwingConstants.CENTER);
+        hint.setFont(appFont(FONT_PLAIN, BASE_SIZE - 1));
+        hint.setForeground(new Color(0x607D8B));
+        wrap.add(hint,   BorderLayout.NORTH);
         wrap.add(scroll, BorderLayout.CENTER);
         return wrap;
     }
 
-    // Control panel on the right
+    // ── Right control panel ───────────────────────────────────────────────────
     private JPanel buildControlPanel() {
         JPanel p = new JPanel();
         p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
-        p.setBorder(new EmptyBorder(4, 8, 4, 8));
-        p.setPreferredSize(new Dimension(180, 0));
+        p.setBackground(PANEL_BG);
+        p.setBorder(new EmptyBorder(8, 12, 8, 12));
+        p.setPreferredSize(new Dimension(CONTROL_WIDTH, 0));
 
-        p.add(sectionLabel("Building Type"));
+        // ── Building type ──
+        p.add(centeredSectionLabel("Building Type"));
+        p.add(Box.createVerticalStrut(4));
+
         buildingSelector = new JComboBox<>(new String[]{
             "residential", "industrial", "commercial", "powerplant", "park", "road"
         });
-        buildingSelector.setMaximumSize(new Dimension(160, 28));
+        buildingSelector.setFont(appFont(FONT_PLAIN, BASE_SIZE));
+        buildingSelector.setMaximumSize(new Dimension(CONTROL_WIDTH, 30));
+        buildingSelector.setAlignmentX(Component.CENTER_ALIGNMENT);
         buildingSelector.addActionListener(e ->
             selectedType = (String) buildingSelector.getSelectedItem());
         p.add(buildingSelector);
-        p.add(Box.createVerticalStrut(12));
+        p.add(Box.createVerticalStrut(14));
 
-        p.add(sectionLabel("Simulation"));
-        p.add(actionButton("⏭ Next Tick",   () -> controller.nextTick()));
-        p.add(Box.createVerticalStrut(12));
+        // ── Simulation ──
+        p.add(centeredSectionLabel("Simulation"));
+        p.add(Box.createVerticalStrut(4));
+        p.add(buildNextTickButton());
+        p.add(Box.createVerticalStrut(14));
 
-        p.add(sectionLabel("City Policy"));
-        p.add(actionButton("🌿 Green Policy",       () -> controller.activateGreenPolicy()));
-        p.add(actionButton("🏭 Industrial Policy",   () -> controller.activateIndustrialPolicy()));
-        p.add(Box.createVerticalStrut(12));
+        // ── City Policy ──
+        p.add(centeredSectionLabel("City Policy"));
+        p.add(Box.createVerticalStrut(6));
+        p.add(buildPolicyToggleRow("Green",      true,  () -> {
+            controller.activateGreenPolicy();
+            setPolicyToggle(true);
+        }));
+        p.add(Box.createVerticalStrut(6));
+        p.add(buildPolicyToggleRow("Industrial", false, () -> {
+            controller.activateIndustrialPolicy();
+            setPolicyToggle(false);
+        }));
+        p.add(Box.createVerticalStrut(14));
 
-        p.add(sectionLabel("Persistence"));
-        p.add(actionButton("💾 Save City",   () -> controller.saveCity(this)));
-        p.add(actionButton("📂 Load City",   () -> {
+        // ── Persistence ──
+        p.add(centeredSectionLabel("Persistence"));
+        p.add(Box.createVerticalStrut(4));
+        p.add(centeredActionButton("Save City", () -> controller.saveCity(this)));
+        p.add(Box.createVerticalStrut(4));
+        p.add(centeredActionButton("Load City", () -> {
             controller.loadCity(this);
             refreshGrid();
         }));
+        p.add(Box.createVerticalStrut(14));
+
+        // ── City Stats ──
+        p.add(centeredSectionLabel("City Stats"));
+        p.add(Box.createVerticalStrut(4));
+        p.add(buildStatsTable());
 
         p.add(Box.createVerticalGlue());
         return p;
     }
 
-    private JLabel sectionLabel(String text) {
-        JLabel l = new JLabel(text);
-        l.setFont(new Font("Arial", Font.BOLD, 11));
-        l.setAlignmentX(Component.LEFT_ALIGNMENT);
+    // ── Next Tick button with embedded tick badge ─────────────────────────────
+    private JPanel buildNextTickButton() {
+        // Custom button that renders "Next Tick" + a white pill badge with the tick number
+        btnNextTick = new JButton() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                                    RenderingHints.VALUE_ANTIALIAS_ON);
+
+                // Button background (honour pressed/hover states)
+                ButtonModel model = getModel();
+                Color bg = model.isPressed()
+                    ? new Color(0x1A237E)
+                    : (model.isRollover() ? new Color(0x3949AB) : new Color(0x283593));
+                g2.setColor(bg);
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
+
+                // "Next Tick" label
+                g2.setFont(appFont(FONT_BOLD, BASE_SIZE));
+                g2.setColor(Color.WHITE);
+                FontMetrics fm = g2.getFontMetrics();
+                String label = "Next Tick";
+                int labelW = fm.stringWidth(label);
+
+                // Badge dimensions
+                String badgeText = String.valueOf(currentTick);
+                Font badgeFont = appFont(FONT_BOLD, BASE_SIZE - 1);
+                g2.setFont(badgeFont);
+                FontMetrics bfm = g2.getFontMetrics();
+                int badgeTextW = bfm.stringWidth(badgeText);
+                int badgePad   = 8;
+                int badgeW     = Math.max(badgeTextW + badgePad * 2, 28);
+                int badgeH     = getHeight() - 10;
+                int badgeX     = getWidth() - badgeW - 8;
+                int badgeY     = 5;
+
+                // Draw label centred to the left of the badge
+                int labelX = (badgeX - labelW) / 2;
+                int labelY = (getHeight() + fm.getAscent() - fm.getDescent()) / 2;
+                g2.setFont(appFont(FONT_BOLD, BASE_SIZE));
+                g2.setColor(Color.WHITE);
+                g2.drawString(label, labelX, labelY);
+
+                // White pill badge
+                g2.setColor(Color.WHITE);
+                g2.fillRoundRect(badgeX, badgeY, badgeW, badgeH, badgeH, badgeH);
+
+                // Badge text (dark)
+                g2.setFont(badgeFont);
+                g2.setColor(new Color(0x283593));
+                int btx = badgeX + (badgeW - badgeTextW) / 2;
+                int bty = badgeY + (badgeH + bfm.getAscent() - bfm.getDescent()) / 2;
+                g2.drawString(badgeText, btx, bty);
+
+                g2.dispose();
+            }
+        };
+        btnNextTick.setPreferredSize(new Dimension(CONTROL_WIDTH - 24, 36));
+        btnNextTick.setMaximumSize(new Dimension(CONTROL_WIDTH - 24, 36));
+        btnNextTick.setMinimumSize(new Dimension(CONTROL_WIDTH - 24, 36));
+        btnNextTick.setAlignmentX(Component.CENTER_ALIGNMENT);
+        btnNextTick.setOpaque(false);
+        btnNextTick.setContentAreaFilled(false);
+        btnNextTick.setBorderPainted(false);
+        btnNextTick.setFocusPainted(false);
+        btnNextTick.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btnNextTick.addActionListener(e -> controller.nextTick());
+
+        JPanel wrap = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        wrap.setOpaque(false);
+        wrap.setAlignmentX(Component.CENTER_ALIGNMENT);
+        wrap.add(btnNextTick);
+        return wrap;
+    }
+
+    // ── Policy toggle row ─────────────────────────────────────────────────────
+    private JPanel buildPolicyToggleRow(String label, boolean isGreen, Runnable action) {
+        JPanel row = new JPanel(new BorderLayout(10, 0));
+        row.setOpaque(false);
+        row.setMaximumSize(new Dimension(CONTROL_WIDTH - 24, 32));
+        row.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel lbl = new JLabel(label);
+        lbl.setFont(appFont(FONT_PLAIN, BASE_SIZE));
+
+        JToggleButton toggle = createIOSToggle(isGreen);
+        toggle.addActionListener(e -> {
+            if (!toggle.isSelected()) {
+                toggle.setSelected(true);
+                return;
+            }
+            action.run();
+            setPolicyToggle(isGreen);
+        });
+
+        if (isGreen) toggleGreen      = toggle;
+        else         toggleIndustrial = toggle;
+
+        row.add(lbl,    BorderLayout.WEST);
+        row.add(toggle, BorderLayout.EAST);
+        return row;
+    }
+
+    // ── iOS-style toggle ─────────────────────────────────────────────────────
+    private JToggleButton createIOSToggle(boolean initiallyOn) {
+        JToggleButton t = new JToggleButton() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                                    RenderingHints.VALUE_ANTIALIAS_ON);
+                int w = getWidth(), h = getHeight();
+                int arc = h;
+                g2.setColor(isSelected() ? new Color(0x34C759) : new Color(0xD1D1D6));
+                g2.fillRoundRect(0, 0, w, h, arc, arc);
+                int diameter = h - 4;
+                int x = isSelected() ? w - diameter - 2 : 2;
+                g2.setColor(Color.WHITE);
+                g2.fillOval(x, 2, diameter, diameter);
+                g2.dispose();
+            }
+        };
+        t.setSelected(initiallyOn);
+        t.setPreferredSize(new Dimension(48, 26));
+        t.setMinimumSize(new Dimension(48, 26));
+        t.setMaximumSize(new Dimension(48, 26));
+        t.setOpaque(false);
+        t.setContentAreaFilled(false);
+        t.setBorderPainted(false);
+        t.setFocusPainted(false);
+        t.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        return t;
+    }
+
+    private void setPolicyToggle(boolean greenActive) {
+        if (toggleGreen      != null) toggleGreen.setSelected(greenActive);
+        if (toggleIndustrial != null) toggleIndustrial.setSelected(!greenActive);
+        repaint();
+    }
+
+    // ── Stats table — zero extra space below last row ────────────────────────
+    private JPanel buildStatsTable() {
+        statsTableModel = new DefaultTableModel(
+            new Object[]{"Metric", "Value"}, 0) {
+            @Override public boolean isCellEditable(int r, int c) { return false; }
+        };
+
+        String[][] rows = {
+            {"Budget",     "1000"},
+            {"Population", "0"},
+            {"Pollution",  "0.0"},
+            {"Happiness",  "50.0"},
+            {"Health",     "0.0"}
+        };
+        for (String[] row : rows) statsTableModel.addRow(row);
+
+        statsTable = new JTable(statsTableModel);
+        statsTable.setFont(appFont(FONT_PLAIN, BASE_SIZE));
+        statsTable.setRowHeight(24);
+
+        // Header
+        statsTable.getTableHeader().setFont(appFont(FONT_BOLD, BASE_SIZE));
+        statsTable.getTableHeader().setBackground(HEADER_BG);
+        statsTable.getTableHeader().setForeground(Color.WHITE);
+        statsTable.getTableHeader().setReorderingAllowed(false);
+
+        statsTable.getColumnModel().getColumn(0).setPreferredWidth(105);
+        statsTable.getColumnModel().getColumn(1).setPreferredWidth(85);
+
+        // Alternating row renderer
+        statsTable.setDefaultRenderer(Object.class,
+            new javax.swing.table.DefaultTableCellRenderer() {
+                @Override
+                public Component getTableCellRendererComponent(
+                        JTable t, Object val, boolean sel, boolean focus, int row, int col) {
+                    super.getTableCellRendererComponent(t, val, sel, focus, row, col);
+                    setFont(appFont(FONT_PLAIN, BASE_SIZE));
+                    setBackground(row % 2 == 0 ? new Color(0xECEFF1) : Color.WHITE);
+                    setBorder(new EmptyBorder(0, 6, 0, 6));
+                    setHorizontalAlignment(col == 1 ? SwingConstants.RIGHT : SwingConstants.LEFT);
+                    return this;
+                }
+            });
+
+        int rowCount    = statsTableModel.getRowCount();
+        int rowHeight   = statsTable.getRowHeight();
+        int headerH     = statsTable.getTableHeader().getPreferredSize().height;
+        int tableWidth  = CONTROL_WIDTH - 24;
+        int bodyH       = rowCount * rowHeight;       // exact body height, no empty rows
+        int totalH      = headerH + bodyH;
+
+        // Viewport sized to exact body height → no empty space below last row
+        statsTable.setPreferredScrollableViewportSize(new Dimension(tableWidth, bodyH));
+
+        JScrollPane scroll = new JScrollPane(statsTable,
+            JScrollPane.VERTICAL_SCROLLBAR_NEVER,
+            JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.setPreferredSize(new Dimension(tableWidth, totalH));
+        scroll.setMaximumSize(new Dimension(tableWidth, totalH));
+
+        JPanel wrapper = new JPanel(new BorderLayout());
+        wrapper.setOpaque(false);
+        wrapper.setAlignmentX(Component.CENTER_ALIGNMENT);
+        wrapper.setMaximumSize(new Dimension(tableWidth, totalH));
+        wrapper.add(scroll, BorderLayout.CENTER);
+        return wrapper;
+    }
+
+    // ── Helper: section label, centred ───────────────────────────────────────
+    private JLabel centeredSectionLabel(String text) {
+        JLabel l = new JLabel(text, SwingConstants.CENTER);
+        l.setFont(appFont(FONT_BOLD, BASE_SIZE));
+        l.setAlignmentX(Component.CENTER_ALIGNMENT);
+        l.setMaximumSize(new Dimension(CONTROL_WIDTH, 20));
         return l;
     }
 
-    private JButton actionButton(String text, Runnable action) {
+    // ── Helper: full-width centred button ─────────────────────────────────────
+    private JButton centeredActionButton(String text, Runnable action) {
         JButton btn = new JButton(text);
-        btn.setMaximumSize(new Dimension(160, 30));
-        btn.setAlignmentX(Component.LEFT_ALIGNMENT);
+        btn.setFont(appFont(FONT_PLAIN, BASE_SIZE));
+        btn.setMaximumSize(new Dimension(CONTROL_WIDTH - 24, 32));
+        btn.setAlignmentX(Component.CENTER_ALIGNMENT);
         btn.addActionListener(e -> action.run());
         return btn;
     }
 
-    // Log area at bottom
+    // ── Log area ──────────────────────────────────────────────────────────────
     private JPanel buildLogPanel() {
         logArea = new JTextArea(5, 0);
         logArea.setEditable(false);
-        logArea.setFont(new Font("Monospaced", Font.PLAIN, 11));
+        logArea.setFont(appFont(FONT_PLAIN, BASE_SIZE - 1));
         logArea.setBackground(new Color(0x1E1E1E));
         logArea.setForeground(new Color(0xA8FF60));
+
         JScrollPane scroll = new JScrollPane(logArea);
         scroll.setPreferredSize(new Dimension(0, 110));
-        JPanel p = new JPanel(new BorderLayout());
-        p.add(new JLabel("Simulation Log"), BorderLayout.NORTH);
+
+        JLabel title = new JLabel("Simulation Log");
+        title.setFont(appFont(FONT_BOLD, BASE_SIZE));
+
+        JPanel p = new JPanel(new BorderLayout(0, 2));
+        p.setBorder(new EmptyBorder(0, 6, 4, 6));
+        p.add(title,  BorderLayout.NORTH);
         p.add(scroll, BorderLayout.CENTER);
         return p;
     }
 
-    // Grid event handlers 
-
+    // ── Grid event handlers ───────────────────────────────────────────────────
     private void handlePlace(int row, int col) {
         String err = controller.placeBuilding(selectedType, row, col);
         if (err != null) {
-            log("Cannot place: " + err);
+            // Silent during drag to avoid flooding the log
+            if (!isDragging) log("Cannot place: " + err);
         } else {
             refreshCell(row, col);
             log("Placed " + selectedType + " at [" + row + "," + col + "]");
@@ -221,24 +528,37 @@ public class CityDashboard extends JFrame implements CityObserver {
         }
     }
 
-    //Observer callback 
+    // ── CityObserver callback ─────────────────────────────────────────────────
     @Override
     public void onCityUpdate(CityState state) {
         SwingUtilities.invokeLater(() -> {
-            lblTick.setText(      "Tick: "       + state.getTick());
-            lblBudget.setText(    "Budget: "     + String.format("%.0f", state.getBudget()));
-            lblPop.setText(       "Pop: "        + state.getPopulation());
-            lblPollution.setText( "Poll: "       + String.format("%.1f", state.getPollution()));
-            lblHappiness.setText( "Hap: "        + String.format("%.1f", state.getHappiness()));
-            lblHealth.setText(    "Health: "     + String.format("%.1f", state.getCityHealth()));
-            lblPolicy.setText(    "Policy: "     + controller.getCurrentPolicyName());
+            currentTick = state.getTick();
+
+            lblTick.setText(      "Tick: "   + state.getTick());
+            lblBudget.setText(    "Budget: " + String.format("%.0f", state.getBudget()));
+            lblPop.setText(       "Pop: "    + state.getPopulation());
+            lblPollution.setText( "Poll: "   + String.format("%.1f", state.getPollution()));
+            lblHappiness.setText( "Hap: "    + String.format("%.1f", state.getHappiness()));
+            lblHealth.setText(    "Health: " + String.format("%.1f", state.getCityHealth()));
+            lblPolicy.setText(    "Policy: " + controller.getCurrentPolicyName());
+
+            if (statsTableModel != null) {
+                statsTableModel.setValueAt(String.format("%.0f",  state.getBudget()),      0, 1);
+                statsTableModel.setValueAt(String.valueOf(state.getPopulation()),           1, 1);
+                statsTableModel.setValueAt(String.format("%.1f",  state.getPollution()),   2, 1);
+                statsTableModel.setValueAt(String.format("%.1f",  state.getHappiness()),   3, 1);
+                statsTableModel.setValueAt(String.format("%.1f",  state.getCityHealth()),  4, 1);
+            }
+
+            // Repaint tick button so badge updates
+            if (btnNextTick != null) btnNextTick.repaint();
+
             refreshGrid();
             log(state.toString());
         });
     }
 
-    // Grid refresh 
-
+    // ── Grid refresh ─────────────────────────────────────────────────────────
     private void refreshGrid() {
         for (int r = 0; r < UrbanGrid.SIZE; r++)
             for (int c = 0; c < UrbanGrid.SIZE; c++)
@@ -253,18 +573,28 @@ public class CityDashboard extends JFrame implements CityObserver {
             btn.setText("");
             btn.setToolTipText("[" + r + "," + c + "] empty");
         } else {
-            Color color = BUILDING_COLORS.getOrDefault(b.getName(), Color.GRAY);
+            Color  color = BUILDING_COLORS.getOrDefault(b.getName(), Color.GRAY);
+            String emoji = BUILDING_EMOJI.getOrDefault(b.getName(),
+                String.valueOf(b.getName().charAt(0)));
             btn.setBackground(color);
-            btn.setText(String.valueOf(b.getName().charAt(0)));
+            btn.setText(emoji);
             btn.setForeground(Color.WHITE);
             btn.setToolTipText("[" + r + "," + c + "] " + b.getDescription());
         }
     }
 
-    // Logging 
-
+    // ── Logging ───────────────────────────────────────────────────────────────
     private void log(String msg) {
         logArea.append(msg + "\n");
         logArea.setCaretPosition(logArea.getDocument().getLength());
+    }
+
+    // ── Font helper ───────────────────────────────────────────────────────────
+    private static Font appFont(int style, int size) {
+        Font f = new Font(FONT_NAME, style, size);
+        if (!f.getFamily().equalsIgnoreCase(FONT_NAME)) {
+            f = new Font(Font.SANS_SERIF, style, size);
+        }
+        return f;
     }
 }
