@@ -7,6 +7,10 @@ import observer.CityObserver;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+<<<<<<< Updated upstream
+=======
+import javax.swing.border.TitledBorder;
+>>>>>>> Stashed changes
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
@@ -63,9 +67,16 @@ public class CityDashboard extends JFrame implements CityObserver {
     private final CityController controller;
     private String selectedType = "residential";
 
+<<<<<<< Updated upstream
     // Stats table
     private DefaultTableModel statsTableModel;
     private JTable            statsTable;
+=======
+    // Stats table (bottom-right panel)
+    private DefaultTableModel statsTableModel;
+
+    // Constructor 
+>>>>>>> Stashed changes
 
     // Next Tick button with embedded tick counter
     private JButton  btnNextTick;
@@ -98,11 +109,16 @@ public class CityDashboard extends JFrame implements CityObserver {
         add(buildLogPanel(),    BorderLayout.SOUTH);
     }
 
+<<<<<<< Updated upstream
     //  Slim header 
+=======
+    // Compact header bar at top — only Tick and Policy
+>>>>>>> Stashed changes
     private JPanel buildStatsPanel() {
         JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 8));
         p.setBackground(HEADER_BG);
 
+<<<<<<< Updated upstream
         lblTick      = statLabel("Tick: 0");
         lblBudget    = statLabel("Budget: 1000");
         lblPop       = statLabel("Population: 0");
@@ -131,6 +147,20 @@ public class CityDashboard extends JFrame implements CityObserver {
         lblHappiness = hiddenLabel();
         lblHealth    = hiddenLabel();
 
+=======
+        lblTick   = statLabel("Tick: 0");
+        lblPolicy = statLabel("Policy: GreenPolicy");
+
+        // Hidden labels kept for compatibility with onCityUpdate
+        lblBudget    = new JLabel(); lblBudget.setVisible(false);
+        lblPop       = new JLabel(); lblPop.setVisible(false);
+        lblPollution = new JLabel(); lblPollution.setVisible(false);
+        lblHappiness = new JLabel(); lblHappiness.setVisible(false);
+        lblHealth    = new JLabel(); lblHealth.setVisible(false);
+
+        p.add(lblTick);
+        p.add(lblPolicy);
+>>>>>>> Stashed changes
         return p;
     }
 
@@ -276,10 +306,14 @@ public class CityDashboard extends JFrame implements CityObserver {
         p.add(Box.createVerticalStrut(4));
         p.add(buildStatsTable());
 
+        p.add(Box.createVerticalStrut(16));
+        p.add(buildStatsTable());
+
         p.add(Box.createVerticalGlue());
         return p;
     }
 
+<<<<<<< Updated upstream
     // ──Next Tick button with embedded tick badge
     private JPanel buildNextTickButton() {
         // Custom button that renders "Next Tick" + a white pill badge with the tick number
@@ -422,12 +456,18 @@ public class CityDashboard extends JFrame implements CityObserver {
     }
 
     // Stats table — zero extra space below last row
+=======
+>>>>>>> Stashed changes
     private JPanel buildStatsTable() {
         statsTableModel = new DefaultTableModel(
             new Object[]{"Metric", "Value"}, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
         };
 
+<<<<<<< Updated upstream
+=======
+        // Initial rows
+>>>>>>> Stashed changes
         String[][] rows = {
             {"Budget",     "1000"},
             {"Population", "0"},
@@ -437,6 +477,7 @@ public class CityDashboard extends JFrame implements CityObserver {
         };
         for (String[] row : rows) statsTableModel.addRow(row);
 
+<<<<<<< Updated upstream
         statsTable = new JTable(statsTableModel);
         statsTable.setFont(appFont(FONT_PLAIN, BASE_SIZE));
         statsTable.setRowHeight(24);
@@ -485,16 +526,59 @@ public class CityDashboard extends JFrame implements CityObserver {
         wrapper.setOpaque(false);
         wrapper.setAlignmentX(Component.CENTER_ALIGNMENT);
         wrapper.setMaximumSize(new Dimension(tableWidth, totalH));
+=======
+        JTable table = new JTable(statsTableModel);
+        table.setFont(new Font("Monospaced", Font.PLAIN, 11));
+        table.setRowHeight(22);
+        table.getTableHeader().setFont(new Font("Arial", Font.BOLD, 11));
+        table.getTableHeader().setBackground(new Color(0x263238));
+        table.getTableHeader().setForeground(Color.WHITE);
+        table.setBackground(new Color(0xF5F5F5));
+        table.getColumnModel().getColumn(0).setPreferredWidth(80);
+        table.getColumnModel().getColumn(1).setPreferredWidth(70);
+
+        // Alternate row colour
+        table.setDefaultRenderer(Object.class, new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable t, Object val,
+                    boolean sel, boolean focus, int row, int col) {
+                super.getTableCellRendererComponent(t, val, sel, focus, row, col);
+                setBackground(row % 2 == 0 ? new Color(0xECEFF1) : Color.WHITE);
+                if (col == 1) setHorizontalAlignment(SwingConstants.RIGHT);
+                else          setHorizontalAlignment(SwingConstants.LEFT);
+                return this;
+            }
+        });
+
+        JScrollPane scroll = new JScrollPane(table);
+        scroll.setPreferredSize(new Dimension(160, 140));
+        scroll.setMaximumSize(new Dimension(160, 140));
+
+        JPanel wrapper = new JPanel(new BorderLayout());
+        wrapper.setAlignmentX(Component.LEFT_ALIGNMENT);
+        TitledBorder border = BorderFactory.createTitledBorder(
+            BorderFactory.createLineBorder(new Color(0x263238), 1),
+            "City Stats");
+        border.setTitleFont(new Font("Arial", Font.BOLD, 11));
+        wrapper.setBorder(border);
+>>>>>>> Stashed changes
         wrapper.add(scroll, BorderLayout.CENTER);
         return wrapper;
     }
 
+<<<<<<< Updated upstream
     //  Helper: section label, centred 
     private JLabel centeredSectionLabel(String text) {
         JLabel l = new JLabel(text, SwingConstants.CENTER);
         l.setFont(appFont(FONT_BOLD, BASE_SIZE));
         l.setAlignmentX(Component.CENTER_ALIGNMENT);
         l.setMaximumSize(new Dimension(CONTROL_WIDTH, 20));
+=======
+    private JLabel sectionLabel(String text) {
+        JLabel l = new JLabel(text);
+        l.setFont(new Font("Arial", Font.BOLD, 11));
+        l.setAlignmentX(Component.LEFT_ALIGNMENT);
+>>>>>>> Stashed changes
         return l;
     }
 
@@ -550,6 +634,7 @@ public class CityDashboard extends JFrame implements CityObserver {
         }
     }
 
+<<<<<<< Updated upstream
     // ── CityObserver callback ─────────────────────────────────────────────────
     @Override
     public void onCityUpdate(CityState state) {
@@ -574,6 +659,20 @@ public class CityDashboard extends JFrame implements CityObserver {
             lblDisaster.setText(active.isEmpty() ? "" : "! " + String.join(" | ", active));
             lblPolicy.setText(    "Policy: " + controller.getCurrentPolicyName());
 
+=======
+    @Override
+    public void onCityUpdate(CityState state) {
+        SwingUtilities.invokeLater(() -> {
+            lblTick.setText(      "Tick: "       + state.getTick());
+            lblBudget.setText(    "Budget: "     + String.format("%.0f", state.getBudget()));
+            lblPop.setText(       "Pop: "        + state.getPopulation());
+            lblPollution.setText( "Poll: "       + String.format("%.1f", state.getPollution()));
+            lblHappiness.setText( "Hap: "        + String.format("%.1f", state.getHappiness()));
+            lblHealth.setText(    "Health: "     + String.format("%.1f", state.getCityHealth()));
+            lblPolicy.setText(    "Policy: "     + controller.getCurrentPolicyName());
+
+            // Refresh stats table
+>>>>>>> Stashed changes
             if (statsTableModel != null) {
                 statsTableModel.setValueAt(String.format("%.0f",  state.getBudget()),      0, 1);
                 statsTableModel.setValueAt(String.valueOf(state.getPopulation()),           1, 1);
@@ -582,9 +681,12 @@ public class CityDashboard extends JFrame implements CityObserver {
                 statsTableModel.setValueAt(String.format("%.1f",  state.getCityHealth()),  4, 1);
             }
 
+<<<<<<< Updated upstream
             // Repaint tick button so badge updates
             if (btnNextTick != null) btnNextTick.repaint();
 
+=======
+>>>>>>> Stashed changes
             refreshGrid();
             log(state.toString());
             for (String ev : controller.getLastDisasterEvents()) log(ev);
@@ -621,6 +723,7 @@ public class CityDashboard extends JFrame implements CityObserver {
         logArea.append(msg + "\n");
         logArea.setCaretPosition(logArea.getDocument().getLength());
     }
+<<<<<<< Updated upstream
 
     // Font helper 
     private static Font appFont(int style, int size) {
@@ -630,4 +733,6 @@ public class CityDashboard extends JFrame implements CityObserver {
         }
         return f;
     }
+=======
+>>>>>>> Stashed changes
 }
