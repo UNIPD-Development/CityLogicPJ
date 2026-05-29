@@ -82,10 +82,6 @@ Il report JUnit verrà generato in `target/surefire-reports/`.
 - **Load City**: carica uno stato precedentemente salvato.
 
 
-> **Nota per l'utente**: la griglia non ha feedback sonoro né animazioni; tutta l'informazione di stato è nella barra superiore e nel log in basso.
-
-> **Nota per il valutatore**: le regole di simulazione (es. crescita residenziale condizionata alla presenza di energia) sono descritte in dettaglio nel documento di design [`docs/design.md`](docs/design.md).
-
 
 ### Legenda colori griglia
 Verde: Residential
@@ -115,6 +111,7 @@ citylogic/
     │   │                      PowerPlant, Park, Road
     │   ├── model/grid/        Cell, UrbanGrid
     │   ├── model/city/        CityState, CitySnapshot
+    │   ├── model/disaster/    DisasterManager
     │   ├── engine/            SimulationEngine
     │   ├── policy/            CityPolicy, GreenPolicy, IndustrialExpansionPolicy
     │   ├── factory/           BuildingFactory, DefaultBuildingFactory
@@ -153,7 +150,6 @@ Nessuna API esterna di terze parti. L'applicazione è completamente self-contain
 
 ## 8. Strumenti AI Utilizzati
 
-Tutto il contenuto generato con AI è stato revisionato, compreso e motivato dal team.
 
 - **User Stories** — Bozza iniziale delle 12 storie tramite Claude Opus 4.7 adattivo;
   riviste e adattate dal team su Jira.
