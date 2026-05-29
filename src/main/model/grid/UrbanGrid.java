@@ -6,11 +6,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
-Responsibilities:
- *  - Place / remove buildings
- *  - Query all buildings (for the simulation engine)
- *  - Check if a power source exists within a given radius
+ * Manages random city disasters and temporary global events.
  */
+
+/**
+ * Represents the logical city grid.
+ * Responsibilities:
+ * - Place and remove buildings
+ * - Query placed buildings
+ * - Detect nearby power sources
+ */
+
 public class UrbanGrid {
 
     public static final int SIZE = 20;
@@ -71,7 +77,7 @@ public class UrbanGrid {
         return false;
     }
 
-   //reset the grid 
+   // Reset all grid cells
     public void clear() {
         for (int r = 0; r < SIZE; r++)
             for (int c = 0; c < SIZE; c++)
@@ -79,7 +85,6 @@ public class UrbanGrid {
     }
 
     // Helpers functions
-
     private void validateBounds(int r, int c) {
         if (r < 0 || r >= SIZE || c < 0 || c >= SIZE)
             throw new IllegalArgumentException("Position [" + r + "," + c + "] out of grid bounds.");

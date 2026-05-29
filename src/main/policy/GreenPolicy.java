@@ -23,5 +23,5 @@ public class GreenPolicy implements CityPolicy {
     public String getName() { return "GreenPolicy"; }
 
     @Override
-    public String toString() { return "Green Policy (low pollution, -10% income)"; }
+    public String toString() { return "Green Policy (-30% pollution, -20% income)"; }
 }
