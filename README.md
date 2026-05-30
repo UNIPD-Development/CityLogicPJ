@@ -115,6 +115,7 @@ citylogic/
     │   │                      PowerPlant, Park, Road
     │   ├── model/grid/        Cell, UrbanGrid
     │   ├── model/city/        CityState, CitySnapshot
+    │   ├── model/disaster/    DisasterManager
     │   ├── engine/            SimulationEngine
     │   ├── policy/            CityPolicy, GreenPolicy, IndustrialExpansionPolicy
     │   ├── factory/           BuildingFactory, DefaultBuildingFactory
