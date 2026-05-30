@@ -1,4 +1,4 @@
-### DESIGN
+# DESIGN
 
 ### 1. Domain Model:
 Il Modello di Dominio rappresenta le classi concettuali del mondo reale del nostro simulatore cittadino, identificando entità chiave come `CityState`, `Building` e `Grid` e le loro relazioni. Questo modello aiuta a colmare il divario rappresentazionale tra i requisiti e l'implementazione software.
