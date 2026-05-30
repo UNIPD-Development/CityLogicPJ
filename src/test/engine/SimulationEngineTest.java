@@ -1,0 +1,126 @@
+package engine;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import factory.DefaultBuildingFactory;
+import model.buildings.Building;
+import model.city.CityState;
+import model.grid.UrbanGrid;
+import policy.GreenPolicy;
+import policy.IndustrialExpansionPolicy;
+
+/**
+ * Unit tests for {@link SimulationEngine}.
+ * Covers tick mechanics, rule enforcement and policy switching.
+ */
+class SimulationEngineTest {
+
+    private UrbanGrid        grid;
+    private CityState        state;
+    private SimulationEngine engine;
+    private DefaultBuildingFactory factory;
+
+    @BeforeEach
+    void setUp() {
+        grid    = new UrbanGrid();
+        state   = new CityState();
+        engine  = new SimulationEngine(grid, state);
+        factory = new DefaultBuildingFactory();
+    }
+
+    @Test
+    @DisplayName("Tick increments tick counter")
+    void testTickIncrementsCounter() {
+        engine.tick();
+        engine.tick();
+        assertEquals(2, state.getTick());
+    }
+
+    @Test
+    @DisplayName("Industrial building increases budget and pollution on tick")
+    void testIndustrialEffect() {
+        Building factory = this.factory.create("industrial", 5, 5);
+        grid.place(factory);
+        double budgetBefore    = state.getBudget();
+        double pollutionBefore = state.getPollution();
+
+        engine.tick();
+
+        assertTrue(state.getBudget()    > budgetBefore,    "Budget should increase");
+        assertTrue(state.getPollution() > pollutionBefore, "Pollution should increase");
+    }
+
+    @Test
+    @DisplayName("Park increases happiness and decreases budget on tick")
+    void testParkEffect() {
+        grid.place(factory.create("park", 3, 3));
+        double happinessBefore = state.getHappiness();
+        double budgetBefore    = state.getBudget();
+
+        engine.tick();
+
+        assertTrue(state.getHappiness() > happinessBefore, "Happiness should increase");
+        assertTrue(state.getBudget()    < budgetBefore,    "Budget should decrease");
+    }
+
+    @Test
+    @DisplayName("Residential grows faster when powered (power plant nearby)")
+    void testResidentialPoweredRule() {
+        // Place power plant at (5,5) and residential at (5,7) — within radius 3
+        grid.place(factory.create("powerplant",  5, 5));
+        grid.place(factory.create("residential", 5, 7));
+        engine.tick();
+        int populationWithPower = state.getPopulation();
+
+        // Reset and test without power
+        grid.clear();
+        state.setPopulation(0);
+        grid.place(factory.create("residential", 5, 7));
+        engine.tick();
+        int populationWithoutPower = state.getPopulation();
+
+        assertTrue(populationWithPower > populationWithoutPower,
+            "Powered residential should grow faster");
+    }
+
+    @Test
+    @DisplayName("Switching to IndustrialPolicy increases income from factory")
+    void testPolicySwitchIncreasesIncome() {
+        grid.place(factory.create("industrial", 5, 5));
+        engine.setPolicy(new GreenPolicy());
+        engine.tick();
+        double greenBudget = state.getBudget() - 1000.0; // net delta
+
+        // Reset and measure with industrial policy
+        state.setBudget(1000.0);
+        grid.clear();
+        grid.place(factory.create("industrial", 5, 5));
+        engine.setPolicy(new IndustrialExpansionPolicy());
+        engine.tick();
+        double industrialBudget = state.getBudget() - 1000.0;
+
+        assertTrue(industrialBudget > greenBudget,
+            "Industrial policy should yield more income from factories");
+    }
+
+    @Test
+    @DisplayName("Empty grid tick does not crash and increments tick")
+    void testEmptyGridTick() {
+        assertDoesNotThrow(() -> engine.tick());
+        assertEquals(1, state.getTick());
+    }
+
+    @Test
+    @DisplayName("Budget stays negative after going into debt")
+    void testBudgetDebt() {
+        state.setBudget(-500);
+        grid.place(factory.create("park", 0, 0)); // costs -3/tick
+        engine.tick();
+        assertTrue(state.getBudget() < -500, "Budget should go further into debt");
+    }
+}
