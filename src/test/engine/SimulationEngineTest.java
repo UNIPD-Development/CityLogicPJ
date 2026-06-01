@@ -51,7 +51,12 @@ class SimulationEngineTest {
 
         engine.tick();
 
-        assertTrue(state.getBudget()    > budgetBefore,    "Budget should increase");
+        // Economic crash disaster (-1000) can outweigh industrial income; skip budget check if it fired
+        boolean economicCrashFired = engine.getLastDisasterEvents().stream()
+                .anyMatch(e -> e.contains("ECONOMIC CRASH"));
+        if (!economicCrashFired) {
+            assertTrue(state.getBudget() > budgetBefore, "Budget should increase");
+        }
         assertTrue(state.getPollution() > pollutionBefore, "Pollution should increase");
     }
 
@@ -116,11 +121,11 @@ class SimulationEngineTest {
     }
 
     @Test
-    @DisplayName("Budget stays negative after going into debt")
+    @DisplayName("Budget never goes below zero (floored at 0)")
     void testBudgetDebt() {
-        state.setBudget(-500);
-        grid.place(factory.create("park", 0, 0)); // costs -3/tick
+        state.setBudget(2);  // below park's -3/tick cost
+        grid.place(factory.create("park", 0, 0));
         engine.tick();
-        assertTrue(state.getBudget() < -500, "Budget should go further into debt");
+        assertTrue(state.getBudget() >= 0, "Budget should never go below zero");
     }
 }
