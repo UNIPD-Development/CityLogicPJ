@@ -68,7 +68,7 @@ Si aprirà la finestra Swing **CityLogic Dashboard**.
 ```bash
 mvn test
 ```
-Il report JUnit verrà generato in `target/surefire-reports/`.
+Il report JUnit verrà generato `test-report.txt` oppure si possono trovare i singoli test nella cartella `target/surefire-reports/`..
 
 
 ## 4. Utilizzo dell'Applicazione
