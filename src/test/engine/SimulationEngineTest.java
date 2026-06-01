@@ -10,9 +10,12 @@ import org.junit.jupiter.api.Test;
 import factory.DefaultBuildingFactory;
 import model.buildings.Building;
 import model.city.CityState;
+import model.disaster.DisasterManager;
 import model.grid.UrbanGrid;
 import policy.GreenPolicy;
 import policy.IndustrialExpansionPolicy;
+
+import java.util.Random;
 
 /**
  * Unit tests for {@link SimulationEngine}.
@@ -29,8 +32,13 @@ class SimulationEngineTest {
     void setUp() {
         grid    = new UrbanGrid();
         state   = new CityState();
-        engine  = new SimulationEngine(grid, state);
         factory = new DefaultBuildingFactory();
+        // Use a deterministic DisasterManager that never triggers a disaster
+        // (nextDouble always returns 1.0, above the combined 0.15 threshold).
+        DisasterManager noDisasters = new DisasterManager(new Random() {
+            @Override public double nextDouble() { return 1.0; }
+        });
+        engine  = new SimulationEngine(grid, state, noDisasters);
     }
 
     @Test

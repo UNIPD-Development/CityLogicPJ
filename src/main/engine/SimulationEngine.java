@@ -28,15 +28,21 @@ public class SimulationEngine {
     private CityPolicy       policy;
 
     private final List<CityObserver>  observers       = new ArrayList<>();
-    private final DisasterManager     disasterManager = new DisasterManager();
+    private final DisasterManager     disasterManager;
     private       List<String>        lastDisasterEvents = new ArrayList<>();
 
     // Constructor
 
     public SimulationEngine(UrbanGrid grid, CityState state) {
-        this.grid   = grid;
-        this.state  = state;
-        this.policy = new GreenPolicy(); // default policy
+        this(grid, state, new DisasterManager());
+    }
+
+    /** Package-private: allows tests to inject a controlled DisasterManager. */
+    SimulationEngine(UrbanGrid grid, CityState state, DisasterManager disasterManager) {
+        this.grid            = grid;
+        this.state           = state;
+        this.policy          = new GreenPolicy();
+        this.disasterManager = disasterManager;
     }
 
    
@@ -62,9 +68,11 @@ public class SimulationEngine {
 
         // Energy balance: PowerPlant produces, buildings consume.
         // During heat wave: consumption x2, production /2.
+        // Re-fetch after disasters: a fire may have removed a building from the grid.
         boolean heatWave = disasterManager.isHeatWaveActive();
-        double production   = buildings.stream().mapToDouble(Building::getEnergyProduction).sum();
-        double consumption  = buildings.stream().mapToDouble(Building::getEnergyConsumption).sum();
+        List<Building> aliveBuildings = grid.getAllBuildings();
+        double production   = aliveBuildings.stream().mapToDouble(Building::getEnergyProduction).sum();
+        double consumption  = aliveBuildings.stream().mapToDouble(Building::getEnergyConsumption).sum();
         if (heatWave) {
             production  /= 2.0;
             consumption *= 2.0;
