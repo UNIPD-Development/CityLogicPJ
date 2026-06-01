@@ -25,7 +25,6 @@ Questi diagrammi illustrano le interazioni dinamiche dall'esterno, trattando il 
 ![alt text](img/image-8.png)
 
 ### 3. Design Class Model
-Questo modello definisce la struttura effettiva del codice, i tipi di dato e l'assegnazione delle responsabilità. Per garantire flessibilità e manutenibilità, sono stati applicati i seguenti Design Pattern:
 - **Strategy Pattern**: Utilizzato per la gestione delle policy cittadine. L'interfaccia `CityPolicy` permette di alternare a runtime diverse strategie di calcolo (es. `GreenPolicy` o `IndustrialPolicy`) mantenendo il controller indipendente dalle regole specifiche.
 - **Polimorfismo**: Applicato per gli effetti degli edifici. La classe astratta `Building` definisce il metodo `applyEffect()`, implementato in modo specifico dalle sottoclassi (`Residential`, `Industrial`), evitando complessi blocchi condizionali nel codice.
 

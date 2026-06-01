@@ -19,6 +19,7 @@ L'utente gestisce la crescita di una città su una griglia logica 20×20, posizi
 - **Population** — numero di residenti
 - **Pollution** — livello di inquinamento (0–100)
 - **Happiness** — benessere dei cittadini (0–100)
+- **Energy** — Energia totale del sistema
 
 ### Design Pattern implementati
 
@@ -109,7 +110,7 @@ citylogic/
 │   ├── design.md          ← documento di design (UML, pattern)
 │   └── system-test.md     ← risultati system test
 └── src/
-    ├── main/java/it/unipd/citylogic/
+    ├── main/
     │   ├── Main.java
     │   ├── model/buildings/   Building, Residential, Industrial, Commercial,
     │   │                      PowerPlant, Park, Road
@@ -122,7 +123,7 @@ citylogic/
     │   ├── observer/          CityObserver, StatusLogger
     │   ├── persistence/       SaveManager
     │   └── ui/                CityController, CityDashboard
-    └── test/java/it/unipd/citylogic/
+    └── test/
         ├── model/city/        CityStateTest
         ├── engine/            SimulationEngineTest
         ├── policy/            PolicyTest
