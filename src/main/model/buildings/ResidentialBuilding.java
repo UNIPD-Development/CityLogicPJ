@@ -11,8 +11,7 @@ import policy.CityPolicy;
 
  */
 public class ResidentialBuilding extends Building {
-
-   //  commento operativo: sarà da aggiungere nel SimilationEngine
+    
     private boolean powered = false;
 
     public ResidentialBuilding() {}

@@ -8,7 +8,6 @@ import model.city.CityState;
  */
 
 
-// commento per developer : bisogna aggiungerlo in SimulationEngine
 
 public class StatusLogger implements CityObserver {
 
