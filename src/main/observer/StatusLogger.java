@@ -8,6 +8,10 @@ import model.city.CityState;
  */
 
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> 2d6b3765ad85110387a982b95cb803483a28533c
 public class StatusLogger implements CityObserver {
 
     @Override

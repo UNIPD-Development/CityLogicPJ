@@ -1,4 +1,4 @@
-package persistance;
+package persistence;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -32,6 +32,7 @@ public class SaveManager {
         toSerialize.setPopulation(live.getPopulation());
         toSerialize.setPollution(live.getPollution());
         toSerialize.setHappiness(live.getHappiness());
+        toSerialize.setEnergy(live.getEnergy());
         toSerialize.setTick(live.getTick());
         toSerialize.setPolicyName(engine.getPolicy().getName());
         toSerialize.setBuildings(engine.getGrid().getAllBuildings());
@@ -50,6 +51,7 @@ public class SaveManager {
         state.setPopulation(snapshot.getPopulation());
         state.setPollution(snapshot.getPollution());
         state.setHappiness(snapshot.getHappiness());
+        state.setEnergy(snapshot.getEnergy());
         state.setTick(snapshot.getTick());
 
         UrbanGrid grid = engine.getGrid();
@@ -69,8 +71,14 @@ public class SaveManager {
     // Helper method for policy reconstruction
 
     private CityPolicy resolvePolicy(String name) {
-        if ("IndustrialExpansionPolicy".equals(name)) return new IndustrialExpansionPolicy();
-        return new GreenPolicy(); // default / fallback
+        return switch (name != null ? name : "") {
+            case "IndustrialExpansionPolicy" -> new IndustrialExpansionPolicy();
+            case "GreenPolicy"               -> new GreenPolicy();
+            default -> {
+                System.err.println("[LOAD] Unknown policy '" + name + "', defaulting to GreenPolicy.");
+                yield new GreenPolicy();
+            }
+        };
     }
 }
 

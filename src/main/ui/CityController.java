@@ -6,7 +6,7 @@ import factory.DefaultBuildingFactory;
 import model.buildings.Building;
 import model.city.CityState;
 import observer.CityObserver;
-import persistance.SaveManager;
+import persistence.SaveManager;
 import policy.GreenPolicy;
 import policy.IndustrialExpansionPolicy;
 
@@ -84,6 +84,7 @@ public class CityController {
     public void loadCity(JFrame parent) {
         try {
             saveManager.load(engine, SAVE_FILE);
+            engine.notifyObservers();
             JOptionPane.showMessageDialog(parent, "City loaded from " + SAVE_FILE);
         } catch (IOException e) {
             JOptionPane.showMessageDialog(parent, "Load failed: " + e.getMessage(),
@@ -102,5 +103,10 @@ public class CityController {
     public String getCurrentPolicyName()        { return engine.getPolicy().getName(); }
     public Building getBuildingAt(int r, int c) { return engine.getGrid().getCell(r, c).getBuilding(); }
     public java.util.List<String> getLastDisasterEvents() { return engine.getLastDisasterEvents(); }
+    public boolean isFireActive()               { return engine.getDisasterManager().isFireActive(); }
+    public boolean isHeatWaveActive()           { return engine.getDisasterManager().isHeatWaveActive(); }
     public boolean isEconomicCrashActive()      { return engine.getDisasterManager().isEconomicCrashActive(); }
+    public int getFireTicks()                   { return engine.getDisasterManager().getFireTicks(); }
+    public int getHeatWaveTicks()               { return engine.getDisasterManager().getHeatWaveTicks(); }
+    public int getEconomicCrashTicks()          { return engine.getDisasterManager().getEconomicCrashTicks(); }
 }

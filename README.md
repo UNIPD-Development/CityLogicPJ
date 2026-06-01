@@ -19,6 +19,7 @@ L'utente gestisce la crescita di una città su una griglia logica 20×20, posizi
 - **Population** — numero di residenti
 - **Pollution** — livello di inquinamento (0–100)
 - **Happiness** — benessere dei cittadini (0–100)
+- **Energy** — Energia totale del sistema
 
 ### Design Pattern implementati
 
@@ -68,7 +69,7 @@ Si aprirà la finestra Swing **CityLogic Dashboard**.
 ```bash
 mvn test
 ```
-Il report JUnit verrà generato in `target/surefire-reports/`.
+Il report JUnit verrà generato `test-report.txt` oppure si possono trovare i singoli test nella cartella `target/surefire-reports/`..
 
 
 ## 4. Utilizzo dell'Applicazione
@@ -82,7 +83,10 @@ Il report JUnit verrà generato in `target/surefire-reports/`.
 - **Load City**: carica uno stato precedentemente salvato.
 
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> 2d6b3765ad85110387a982b95cb803483a28533c
 ### Legenda colori griglia
 Verde: Residential
 Arancio: Industrial
@@ -103,9 +107,9 @@ citylogic/
 ├── README.md
 ├── docs/
 │   ├── design.md          ← documento di design (UML, pattern)
-│   └── system-test.md     ← risultati system test
+│   
 └── src/
-    ├── main/java/it/unipd/citylogic/
+    ├── main/
     │   ├── Main.java
     │   ├── model/buildings/   Building, Residential, Industrial, Commercial,
     │   │                      PowerPlant, Park, Road
@@ -118,7 +122,7 @@ citylogic/
     │   ├── observer/          CityObserver, StatusLogger
     │   ├── persistence/       SaveManager
     │   └── ui/                CityController, CityDashboard
-    └── test/java/it/unipd/citylogic/
+    └── test/
         ├── model/city/        CityStateTest
         ├── engine/            SimulationEngineTest
         ├── policy/            PolicyTest

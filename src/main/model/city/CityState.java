@@ -17,7 +17,7 @@ public class CityState {
     private double energy;
     private int    tick;
     private String         policyName;
-    private List<Building> buildings;
+    private List<Building> buildings = new ArrayList<>();
 
 
     @JsonIgnore

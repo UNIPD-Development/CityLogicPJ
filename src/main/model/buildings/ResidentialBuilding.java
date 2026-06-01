@@ -11,7 +11,11 @@ import policy.CityPolicy;
 
  */
 public class ResidentialBuilding extends Building {
+<<<<<<< HEAD
 
+=======
+    
+>>>>>>> 2d6b3765ad85110387a982b95cb803483a28533c
     private boolean powered = false;
 
     public ResidentialBuilding() {}
