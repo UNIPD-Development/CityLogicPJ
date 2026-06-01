@@ -103,5 +103,10 @@ public class CityController {
     public String getCurrentPolicyName()        { return engine.getPolicy().getName(); }
     public Building getBuildingAt(int r, int c) { return engine.getGrid().getCell(r, c).getBuilding(); }
     public java.util.List<String> getLastDisasterEvents() { return engine.getLastDisasterEvents(); }
+    public boolean isFireActive()               { return engine.getDisasterManager().isFireActive(); }
+    public boolean isHeatWaveActive()           { return engine.getDisasterManager().isHeatWaveActive(); }
     public boolean isEconomicCrashActive()      { return engine.getDisasterManager().isEconomicCrashActive(); }
+    public int getFireTicks()                   { return engine.getDisasterManager().getFireTicks(); }
+    public int getHeatWaveTicks()               { return engine.getDisasterManager().getHeatWaveTicks(); }
+    public int getEconomicCrashTicks()          { return engine.getDisasterManager().getEconomicCrashTicks(); }
 }

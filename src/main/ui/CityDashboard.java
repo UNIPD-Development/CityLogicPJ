@@ -567,12 +567,12 @@ public class CityDashboard extends JFrame implements CityObserver {
 
             // Update disaster status label
             java.util.List<String> active = new java.util.ArrayList<>();
-            if (controller.getEngine().getDisasterManager().isFireActive())
-                active.add("FIRE (" + controller.getEngine().getDisasterManager().getFireTicks() + "t)");
-            if (controller.getEngine().getDisasterManager().isHeatWaveActive())
-                active.add("HEAT WAVE (" + controller.getEngine().getDisasterManager().getHeatWaveTicks() + "t)");
-            if (controller.getEngine().getDisasterManager().isEconomicCrashActive())
-                active.add("ECONOMIC CRASH (" + controller.getEngine().getDisasterManager().getEconomicCrashTicks() + "t)");
+            if (controller.isFireActive())
+                active.add("FIRE (" + controller.getFireTicks() + "t)");
+            if (controller.isHeatWaveActive())
+                active.add("HEAT WAVE (" + controller.getHeatWaveTicks() + "t)");
+            if (controller.isEconomicCrashActive())
+                active.add("ECONOMIC CRASH (" + controller.getEconomicCrashTicks() + "t)");
             lblDisaster.setText(active.isEmpty() ? "" : "! " + String.join(" | ", active));
             if (lblDisasterPanel != null)
                 lblDisasterPanel.setText(active.isEmpty() ? "No active disaster" : String.join(" | ", active));
