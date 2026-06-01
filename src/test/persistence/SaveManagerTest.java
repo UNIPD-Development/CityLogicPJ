@@ -85,7 +85,7 @@ class SaveManagerTest {
     void testSaveLoadPolicy() throws IOException {
         engine.setPolicy(new IndustrialExpansionPolicy());
         saveManager.save(engine, TEMP_FILE);
-        engine.setPolicy(new it.unipd.citylogic.policy.GreenPolicy());
+        engine.setPolicy(new policy.GreenPolicy());
         saveManager.load(engine, TEMP_FILE);
 
         assertEquals("IndustrialExpansionPolicy", engine.getPolicy().getName());
