@@ -60,7 +60,7 @@
                             <executable>bash</executable>
                             <arguments>
                                 <argument>-c</argument>
-                                <argument>cat target/surefire-reports/*.txt > test-report.txt</argument>
+                                <argument>cat target/surefire-reports/*.txt > test-report.txt 2>/dev/null || true</argument>
                             </arguments>
                         </configuration>
                     </execution>
