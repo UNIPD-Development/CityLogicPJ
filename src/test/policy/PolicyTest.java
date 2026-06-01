@@ -19,10 +19,10 @@ class PolicyTest {
     }
 
     @Test
-    @DisplayName("GreenPolicy reduces income by 10%")
+    @DisplayName("GreenPolicy reduces income by 20%")
     void testGreenIncome() {
         CityPolicy policy = new GreenPolicy();
-        assertEquals(9.0, policy.applyIncomeEffect(10.0), 0.001);
+        assertEquals(8.0, policy.applyIncomeEffect(10.0), 0.001);
     }
 
     @Test
