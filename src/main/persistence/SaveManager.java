@@ -72,8 +72,14 @@ public class SaveManager {
     //  Helpers funct.
 
     private CityPolicy resolvePolicy(String name) {
-        if ("IndustrialExpansionPolicy".equals(name)) return new IndustrialExpansionPolicy();
-        return new GreenPolicy(); // default / fallback
+        return switch (name != null ? name : "") {
+            case "IndustrialExpansionPolicy" -> new IndustrialExpansionPolicy();
+            case "GreenPolicy"               -> new GreenPolicy();
+            default -> {
+                System.err.println("[LOAD] Unknown policy '" + name + "', defaulting to GreenPolicy.");
+                yield new GreenPolicy();
+            }
+        };
     }
 }
 
