@@ -48,6 +48,18 @@ public class CityDashboard extends JFrame implements CityObserver {
     private static final int  CONTROL_WIDTH  = 220;
     private static final Color PANEL_BG      = new Color(0xF0F2F5);
     private static final Color HEADER_BG     = new Color(0xF0F2F5);
+    private static final String EMOJI_FONT   = detectEmojiFont();
+
+    private static String detectEmojiFont() {
+        String[] preferred = {"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Noto Emoji"};
+        java.util.Set<String> available = new java.util.HashSet<>(
+            java.util.Arrays.asList(
+                GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames()));
+        for (String name : preferred) {
+            if (available.contains(name)) return name;
+        }
+        return Font.SANS_SERIF;
+    }
 
     // UI components
     private JLabel    lblBudget, lblPop, lblPollution, lblHappiness, lblTick, lblPolicy, lblHealth, lblEnergy, lblDisaster, lblDisasterPanel;
@@ -98,11 +110,14 @@ public class CityDashboard extends JFrame implements CityObserver {
         add(buildLogPanel(),    BorderLayout.SOUTH);
     }
 
-    //  Header status bar 
+    //  Header status bar
     private JPanel buildHeaderPanel() {
-        JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT, 14, 5));
+        JPanel bar = new JPanel(new BorderLayout());
         bar.setBackground(HEADER_BG);
-        
+
+        JPanel leftLabels = new JPanel(new FlowLayout(FlowLayout.LEFT, 14, 5));
+        leftLabels.setBackground(HEADER_BG);
+
         lblDisaster  = statLabel("");
         lblTick      = statLabel("Tick: 0");
         lblBudget    = statLabel("Budget: 1000");
@@ -123,10 +138,105 @@ public class CityDashboard extends JFrame implements CityObserver {
         lblDisaster.setForeground(new Color(0xF0F2F5));
 
         for (JLabel l : new JLabel[]{lblDisaster, lblTick, lblBudget, lblPop, lblPollution,
-                                      lblHappiness, lblHealth, lblEnergy, lblPolicy }) {
-            bar.add(l);
+                                      lblHappiness, lblHealth, lblEnergy, lblPolicy}) {
+            leftLabels.add(l);
         }
+
+        JButton btnInfo = new JButton("ℹ") {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                ButtonModel m = getModel();
+                Color bg = m.isPressed()  ? new Color(0x3949AB)
+                         : m.isRollover() ? new Color(0x5C6BC0)
+                         : new Color(0x7986CB);
+                g2.setColor(bg);
+                int d = Math.min(getWidth(), getHeight()) - 2;
+                g2.fillOval((getWidth() - d) / 2, (getHeight() - d) / 2, d, d);
+                g2.setFont(appFont(FONT_BOLD, BASE_SIZE));
+                g2.setColor(Color.WHITE);
+                String t = getText();
+                FontMetrics fm = g2.getFontMetrics();
+                java.awt.geom.Rectangle2D bounds = fm.getStringBounds(t, g2);
+                int tx = (int) Math.round((getWidth()  - bounds.getWidth())  / 2);
+                int ty = (int) Math.round((getHeight() - bounds.getHeight()) / 2 + fm.getAscent());
+                g2.drawString(t, tx, ty);
+                g2.dispose();
+            }
+        };
+        btnInfo.setPreferredSize(new Dimension(28, 28));
+        btnInfo.setOpaque(false);
+        btnInfo.setContentAreaFilled(false);
+        btnInfo.setBorderPainted(false);
+        btnInfo.setFocusPainted(false);
+        btnInfo.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btnInfo.setToolTipText("Game Rules");
+        btnInfo.addActionListener(e -> showInfoDialog());
+
+        JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 5));
+        rightPanel.setBackground(HEADER_BG);
+        rightPanel.add(btnInfo);
+
+        bar.add(leftLabels, BorderLayout.CENTER);
+        bar.add(rightPanel, BorderLayout.EAST);
         return bar;
+    }
+
+    private void showInfoDialog() {
+        String html =
+            "<html><body style='font-family:Segoe UI,sans-serif;font-size:12px;margin:8px'>" +
+            "<h2 style='color:#1A237E;margin-bottom:4px'>CityLogic — Game Rules</h2>" +
+
+            "<h3 style='color:#283593;margin-top:10px;margin-bottom:2px'>Buildings (cost / effects per tick)</h3>" +
+            "<table border='0' cellpadding='4' cellspacing='0' width='100%'>" +
+            "<tr style='background:#E8EAF6'><th align='left'>Type</th><th align='right'>Cost</th><th align='left'>  Effects per tick</th></tr>" +
+            "<tr style='background:#F5F5F5'><td>🏠 Residential</td><td align='right'>80</td><td>  Pop +5 (+10 near PowerPlant), Budget -2, Happiness +1</td></tr>" +
+            "<tr><td>🏪 Commercial</td><td align='right'>150</td><td>  Budget +8, Pollution +1, Happiness +1  <i>(scaled by policy)</i></td></tr>" +
+            "<tr style='background:#F5F5F5'><td>🏭 Industrial</td><td align='right'>200</td><td>  Budget +15, Pollution +4, Happiness -2  <i>(scaled by policy)</i></td></tr>" +
+            "<tr><td>⚡ PowerPlant</td><td align='right'>300</td><td>  Produces 25 energy, Budget -5, Pollution +2  <i>(scaled by policy)</i></td></tr>" +
+            "<tr style='background:#F5F5F5'><td>🌳 Park</td><td align='right'>100</td><td>  Happiness +5, Budget -3, Pollution -2</td></tr>" +
+            "<tr><td>🛣️ Road</td><td align='right'>50</td><td>  Budget -1, Happiness +0.5</td></tr>" +
+            "</table>" +
+
+            "<p style='margin-top:6px;color:#555'>Energy: each building consumes energy (Residential 2, Commercial 4, Industrial 8, PowerPlant 1).<br>" +
+            "Residential doubles population growth when a PowerPlant is within 3 cells.</p>" +
+
+            "<h3 style='color:#283593;margin-top:10px;margin-bottom:2px'>City Policies</h3>" +
+            "<table border='0' cellpadding='4' cellspacing='0' width='100%'>" +
+            "<tr style='background:#E8EAF6'><th align='left'>Policy</th><th align='left'>Pollution</th><th align='left'>Income</th></tr>" +
+            "<tr style='background:#F5F5F5'><td>🟢 Green</td><td>×0.70 (-30%)</td><td>×0.80 (-20%)</td></tr>" +
+            "<tr><td>🔴 Industrial Expansion</td><td>×1.30 (+30%)</td><td>×1.20 (+20%)</td></tr>" +
+            "</table>" +
+
+            "<h3 style='color:#283593;margin-top:10px;margin-bottom:2px'>Disasters (5% chance each tick if none active)</h3>" +
+            "<table border='0' cellpadding='4' cellspacing='0' width='100%'>" +
+            "<tr style='background:#E8EAF6'><th align='left'>Disaster</th><th align='left'>Duration</th><th align='left'>Effects</th></tr>" +
+            "<tr style='background:#F5F5F5'><td>🔥 Fire</td><td>1 tick</td><td>Pop -10%-30%, Happiness -15, 1 random building destroyed; each active tick: Pop -5%, Happiness -5</td></tr>" +
+            "<tr><td>🌡️ Heat Wave</td><td>2 ticks</td><td>Each active tick: energy consumption ×2, PowerPlant output ÷2</td></tr>" +
+            "<tr style='background:#F5F5F5'><td>📉 Economic Crash</td><td>3 ticks</td><td>On start: Budget -1000; while active: all building costs ×2</td></tr>" +
+            "</table>" +
+
+            "<h3 style='color:#283593;margin-top:10px;margin-bottom:2px'>Controls</h3>" +
+            "<ul style='margin:2px 0 0 16px;padding:0'>" +
+            "<li><b>Left click / drag</b> on grid → place selected building</li>" +
+            "<li><b>Right click</b> on grid → remove building</li>" +
+            "<li><b>Next Tick</b> → advance simulation by one turn</li>" +
+            "<li><b>Save / Load</b> → persist or restore city state</li>" +
+            "</ul>" +
+
+            "</body></html>";
+
+        JEditorPane pane = new JEditorPane("text/html", html);
+        pane.setEditable(false);
+        pane.setBackground(Color.WHITE);
+        pane.setBorder(new EmptyBorder(4, 4, 4, 4));
+
+        JScrollPane scroll = new JScrollPane(pane);
+        scroll.setPreferredSize(new Dimension(680, 480));
+        scroll.getVerticalScrollBar().setValue(0);
+
+        JOptionPane.showMessageDialog(this, scroll, "Game Rules", JOptionPane.PLAIN_MESSAGE);
     }
 
     private JLabel statLabel(String text) {
@@ -157,11 +267,33 @@ public class CityDashboard extends JFrame implements CityObserver {
         for (int r = 0; r < UrbanGrid.SIZE; r++) {
             for (int c = 0; c < UrbanGrid.SIZE; c++) {
                 final int row = r, col = c;
-                JButton btn = new JButton();
+                JButton btn = new JButton() {
+                    @Override
+                    protected void paintComponent(Graphics g) {
+                        Graphics2D g2 = (Graphics2D) g.create();
+                        // Fill background ourselves — bypasses Aqua L&F on Mac
+                        g2.setColor(getModel().isPressed() ? getBackground().darker() : getBackground());
+                        g2.fillRect(0, 0, getWidth(), getHeight());
+                        String text = getText();
+                        if (text != null && !text.isEmpty()) {
+                            g2.setFont(getFont());
+                            FontMetrics fm = g2.getFontMetrics();
+                            int x = (getWidth()  - fm.stringWidth(text)) / 2;
+                            int y = (getHeight() + fm.getAscent() - fm.getDescent()) / 2;
+                            g2.setColor(getForeground());
+                            g2.drawString(text, x, y);
+                        }
+                        g2.dispose();
+                    }
+                    @Override protected void paintBorder(Graphics g) {}
+                };
                 btn.setPreferredSize(new Dimension(CELL_SIZE, CELL_SIZE));
-                btn.setMargin(new Insets(0, 0, 0, 0));
-                // Slightly larger font to show emoji clearly
-                btn.setFont(new Font("Segoe UI Emoji", FONT_PLAIN, 14));
+                btn.setOpaque(false);
+                btn.setContentAreaFilled(false);
+                btn.setBorderPainted(false);
+                btn.setFocusPainted(false);
+                // Use best available emoji font for this platform
+                btn.setFont(new Font(EMOJI_FONT, FONT_PLAIN, 14));
                 btn.setToolTipText("[" + r + "," + c + "]");
 
                 btn.addMouseListener(new MouseAdapter() {
