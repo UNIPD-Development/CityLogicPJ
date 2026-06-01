@@ -83,11 +83,6 @@ Il report JUnit verrà generato `test-report.txt` oppure si possono trovare i si
 - **Load City**: carica uno stato precedentemente salvato.
 
 
-> **Nota per l'utente**: la griglia non ha feedback sonoro né animazioni; tutta l'informazione di stato è nella barra superiore e nel log in basso.
-
-> **Nota per il valutatore**: le regole di simulazione (es. crescita residenziale condizionata alla presenza di energia) sono descritte in dettaglio nel documento di design [`docs/design.md`](docs/design.md).
-
-
 ### Legenda colori griglia
 Verde: Residential
 Arancio: Industrial
@@ -108,7 +103,7 @@ citylogic/
 ├── README.md
 ├── docs/
 │   ├── design.md          ← documento di design (UML, pattern)
-│   └── system-test.md     ← risultati system test
+│   
 └── src/
     ├── main/
     │   ├── Main.java
