@@ -13,9 +13,8 @@ import policy.CityPolicy;
 public class IndustrialBuilding extends Building {
 
     
-    private static double BASE_INCOME    = 15.0;
-   
-    private static double BASE_POLLUTION = 4.0;
+    private static final double BASE_INCOME    = 15.0;
+    private static final double BASE_POLLUTION = 4.0;
 
     public IndustrialBuilding() {}
 
