@@ -544,7 +544,7 @@ public class CityDashboard extends JFrame implements CityObserver {
             }
         } else {
             refreshCell(row, col);
-            String crashNote = controller.isEconomicCrashActive() ? " [CRASH: cost x2]" : "";
+            String crashNote = controller.isEconomicCrashActive() ? " [ECONOMIC CRASH: cost x2]" : "";
             log("Placed " + selectedType + " at [" + row + "," + col + "]" + crashNote);
         }
     }
@@ -572,7 +572,7 @@ public class CityDashboard extends JFrame implements CityObserver {
             if (controller.getEngine().getDisasterManager().isHeatWaveActive())
                 active.add("HEAT WAVE (" + controller.getEngine().getDisasterManager().getHeatWaveTicks() + "t)");
             if (controller.getEngine().getDisasterManager().isEconomicCrashActive())
-                active.add("CRASH (" + controller.getEngine().getDisasterManager().getEconomicCrashTicks() + "t)");
+                active.add("ECONOMIC CRASH (" + controller.getEngine().getDisasterManager().getEconomicCrashTicks() + "t)");
             lblDisaster.setText(active.isEmpty() ? "" : "! " + String.join(" | ", active));
             if (lblDisasterPanel != null)
                 lblDisasterPanel.setText(active.isEmpty() ? "No active disaster" : String.join(" | ", active));
