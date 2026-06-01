@@ -84,6 +84,7 @@ public class CityController {
     public void loadCity(JFrame parent) {
         try {
             saveManager.load(engine, SAVE_FILE);
+            engine.notifyObservers();
             JOptionPane.showMessageDialog(parent, "City loaded from " + SAVE_FILE);
         } catch (IOException e) {
             JOptionPane.showMessageDialog(parent, "Load failed: " + e.getMessage(),

@@ -31,7 +31,7 @@ public class SimulationEngine {
     private final DisasterManager     disasterManager = new DisasterManager();
     private       List<String>        lastDisasterEvents = new ArrayList<>();
 
-    // Constructor 
+    // Constructor
 
     public SimulationEngine(UrbanGrid grid, CityState state) {
         this.grid   = grid;
@@ -89,7 +89,7 @@ public class SimulationEngine {
     public void addObserver(CityObserver o)    { observers.add(o); }
     public void removeObserver(CityObserver o) { observers.remove(o); }
 
-    private void notifyObservers() {
+    public void notifyObservers() {
         for (CityObserver o : observers) o.onCityUpdate(state);
     }
 
