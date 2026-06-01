@@ -1,4 +1,4 @@
-package persistance;
+package persistence;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
