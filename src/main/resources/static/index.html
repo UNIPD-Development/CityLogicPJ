@@ -24,32 +24,26 @@
     <div class="stat">
         <div class="label">Budget</div>
         <div class="value" id="v-budget">—</div>
-        <div class="delta" id="d-budget"></div>
     </div>
     <div class="stat">
         <div class="label">Population</div>
         <div class="value" id="v-pop">—</div>
-        <div class="delta" id="d-pop"></div>
     </div>
     <div class="stat">
         <div class="label">Pollution</div>
         <div class="value" id="v-poll">—</div>
-        <div class="delta" id="d-poll"></div>
     </div>
     <div class="stat">
         <div class="label">Happiness</div>
         <div class="value" id="v-hap">—</div>
-        <div class="delta" id="d-hap"></div>
     </div>
     <div class="stat">
         <div class="label">Energy</div>
         <div class="value" id="v-energy">—</div>
-        <div class="delta" id="d-energy"></div>
     </div>
     <div class="stat">
         <div class="label">City Health</div>
         <div class="value" id="v-health">—</div>
-        <div class="delta" id="d-health"></div>
     </div>
 </div>
 
@@ -63,18 +57,14 @@
         <div class="chart-wrap"><canvas id="ch-pop"></canvas></div>
     </div>
     <div class="card">
-        <h2>Pollution &amp; Happiness (%)</h2>
-        <div class="chart-wrap"><canvas id="ch-ph"></canvas></div>
+        <h2>Pollution &amp; Happiness (%) &amp; City Health</h2>
+        <div class="chart-wrap"><canvas id="ch-phh"></canvas></div>
     </div>
     <div class="card">
-        <h2>Energy &amp; City Health</h2>
-        <div class="chart-wrap"><canvas id="ch-eh"></canvas></div>
+        <h2>Energy</h2>
+        <div class="chart-wrap"><canvas id="ch-e"></canvas></div>
     </div>
 </main>
-
-<footer>
-    Last update: <span id="last-update">—</span>
-</footer>
 
 <!--Chart.js — disegna i grafici a linee -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>

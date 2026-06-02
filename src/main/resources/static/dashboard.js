@@ -3,16 +3,7 @@ const REFRESH_MS = 5000;
 // Chart helpers 
 
 function makeDataset(label, color) {
-    return {
-        label,
-        data: [],
-        borderColor: color,
-        backgroundColor: color + '18',
-        fill: true,
-        tension: 0.35,
-        pointRadius: 2,
-        borderWidth: 2
-    };
+    return { label, data: [], borderColor: color, borderWidth: 2 };
 }
 
 function makeChartOptions(fixedYAxis) {
@@ -48,38 +39,25 @@ const chPop = new Chart(document.getElementById('ch-pop'), {
     options: makeChartOptions(false)
 });
 
-const chPH = new Chart(document.getElementById('ch-ph'), {
+const chPH = new Chart(document.getElementById('ch-phh'), {
     type: 'line',
     data: {
         labels: [],
-        datasets: [makeDataset('Pollution', '#f85149'), makeDataset('Happiness', '#d29922')]
+        datasets: [makeDataset('Pollution', '#f85149'), makeDataset('Happiness',  '#00ffc8'),makeDataset('City Health', '#e3b341')]
     },
     options: makeChartOptions(true)
 });
 
-const chEH = new Chart(document.getElementById('ch-eh'), {
+const chEH = new Chart(document.getElementById('ch-e'), {
     type: 'line',
     data: {
         labels: [],
-        datasets: [makeDataset('Energy', '#bc8cff'), makeDataset('City Health', '#e3b341')]
+        datasets: [makeDataset('Energy', '#bc8cff') ]
     },
     options: makeChartOptions(false)
 });
 
 //  Stats bar
-
-let prevState = null;
-
-function showDelta(id, current, previous, unit) {
-    const el = document.getElementById(id);
-    if (previous == null || Math.abs(current - previous) < 0.05) {
-        el.textContent = '';
-        return;
-    }
-    const diff = current - previous;
-    el.textContent = (diff > 0 ? '+' : '') + diff.toFixed(1) + (unit || '');
-    el.style.color = diff > 0 ? '#3fb950' : '#f85149';
-}
 
 function updateStats(s) {
     document.getElementById('c-tick').textContent   = 'Tick ' + s.tick;
@@ -91,16 +69,6 @@ function updateStats(s) {
     document.getElementById('v-hap').textContent    = s.happiness.toFixed(1) + '%';
     document.getElementById('v-energy').textContent = s.energy.toFixed(1);
     document.getElementById('v-health').textContent = s.cityHealth.toFixed(1) + '%';
-
-    const p = prevState;
-    showDelta('d-budget', s.budget,     p && p.budget);
-    showDelta('d-pop',    s.population, p && p.population);
-    showDelta('d-poll',   s.pollution,  p && p.pollution,  '%');
-    showDelta('d-hap',    s.happiness,  p && p.happiness,  '%');
-    showDelta('d-energy', s.energy,     p && p.energy);
-    showDelta('d-health', s.cityHealth, p && p.cityHealth, '%');
-
-    prevState = s;
 
     const disasters = [];
     if (s.fireActive)          disasters.push('🔥 Fire');
@@ -122,8 +90,8 @@ function updateCharts(history) {
     chPop.data.datasets[0].data    = history.map(h => h.population);
     chPH.data.datasets[0].data     = history.map(h => h.pollution);
     chPH.data.datasets[1].data     = history.map(h => h.happiness);
+    chPH.data.datasets[2].data     = history.map(h => h.cityHealth);
     chEH.data.datasets[0].data     = history.map(h => h.energy);
-    chEH.data.datasets[1].data     = history.map(h => h.cityHealth);
 
     [chBudget, chPop, chPH, chEH].forEach(c => c.update('none'));
 }
@@ -138,7 +106,6 @@ async function refresh() {
         ]);
         updateStats(state);
         updateCharts(history);
-        document.getElementById('last-update').textContent = new Date().toLocaleTimeString();
     } catch (e) {
         console.warn('Dashboard refresh failed:', e);
     }
