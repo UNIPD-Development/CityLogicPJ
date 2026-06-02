@@ -14,10 +14,6 @@ public class IndustrialBuilding extends Building {
 
     
     private static final double BASE_INCOME    = 15.0;
-<<<<<<< HEAD
-   
-=======
->>>>>>> 2d6b3765ad85110387a982b95cb803483a28533c
     private static final double BASE_POLLUTION = 4.0;
 
     public IndustrialBuilding() {}

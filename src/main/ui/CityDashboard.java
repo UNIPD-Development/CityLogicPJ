@@ -110,11 +110,7 @@ public class CityDashboard extends JFrame implements CityObserver {
         add(buildLogPanel(),    BorderLayout.SOUTH);
     }
 
-<<<<<<< HEAD
     // Header status bar
-=======
-    //  Header status bar
->>>>>>> 2d6b3765ad85110387a982b95cb803483a28533c
     private JPanel buildHeaderPanel() {
         JPanel bar = new JPanel(new BorderLayout());
         bar.setBackground(HEADER_BG);
@@ -350,11 +346,7 @@ public class CityDashboard extends JFrame implements CityObserver {
         p.setBorder(new EmptyBorder(8, 12, 8, 12));
         p.setPreferredSize(new Dimension(CONTROL_WIDTH, 0));
 
-<<<<<<< HEAD
         // Disasters
-=======
-        //  Disasters 
->>>>>>> 2d6b3765ad85110387a982b95cb803483a28533c
         p.add(centeredSectionLabel("Disasters"));
         p.add(Box.createVerticalStrut(4));
         lblDisasterPanel = new JLabel("No active disaster", SwingConstants.CENTER);
@@ -365,11 +357,7 @@ public class CityDashboard extends JFrame implements CityObserver {
         p.add(lblDisasterPanel);
         p.add(Box.createVerticalStrut(14));
 
-<<<<<<< HEAD
         // Building type
-=======
-        //  Building type 
->>>>>>> 2d6b3765ad85110387a982b95cb803483a28533c
         p.add(centeredSectionLabel("Building Type"));
         p.add(Box.createVerticalStrut(4));
 
@@ -384,21 +372,13 @@ public class CityDashboard extends JFrame implements CityObserver {
         p.add(buildingSelector);
         p.add(Box.createVerticalStrut(14));
 
-<<<<<<< HEAD
         // Simulation
-=======
-        //  Simulation
->>>>>>> 2d6b3765ad85110387a982b95cb803483a28533c
         p.add(centeredSectionLabel("Simulation"));
         p.add(Box.createVerticalStrut(4));
         p.add(buildNextTickButton());
         p.add(Box.createVerticalStrut(14));
 
-<<<<<<< HEAD
         // City Policy
-=======
-        //  City Policy 
->>>>>>> 2d6b3765ad85110387a982b95cb803483a28533c
         p.add(centeredSectionLabel("City Policy"));
         p.add(Box.createVerticalStrut(6));
         p.add(buildPolicyToggleRow("Green",      true,  () -> {
@@ -423,11 +403,7 @@ public class CityDashboard extends JFrame implements CityObserver {
         }));
         p.add(Box.createVerticalStrut(14));
 
-<<<<<<< HEAD
         // City Stats
-=======
-        //  City Stats 
->>>>>>> 2d6b3765ad85110387a982b95cb803483a28533c
         p.add(centeredSectionLabel("City Stats"));
         p.add(Box.createVerticalStrut(4));
         p.add(buildStatsTable());
@@ -439,11 +415,7 @@ public class CityDashboard extends JFrame implements CityObserver {
         return p;
     }
 
-<<<<<<< HEAD
     // Next Tick button with embedded tick badge
-=======
-    //  Next Tick button with embedded tick badge
->>>>>>> 2d6b3765ad85110387a982b95cb803483a28533c
     private JPanel buildNextTickButton() {
         // Custom button that renders "Next Tick" + a white pill badge with the tick number
         btnNextTick = new JButton() {
@@ -720,11 +692,7 @@ public class CityDashboard extends JFrame implements CityObserver {
         }
     }
 
-<<<<<<< HEAD
     // CityObserver callback
-=======
-    //  CityObserver callback 
->>>>>>> 2d6b3765ad85110387a982b95cb803483a28533c
     @Override
     public void onCityUpdate(CityState state) {
         SwingUtilities.invokeLater(() -> {
