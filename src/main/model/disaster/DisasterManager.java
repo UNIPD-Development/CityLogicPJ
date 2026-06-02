@@ -89,6 +89,12 @@ public class DisasterManager {
         return events;
     }
 
+    public void reset() {
+        fireTicks          = 0;
+        heatWaveTicks      = 0;
+        economicCrashTicks = 0;
+    }
+
     public boolean isFireActive()          { return fireTicks > 0; }
     public boolean isHeatWaveActive()      { return heatWaveTicks > 0; }
     public boolean isEconomicCrashActive() { return economicCrashTicks > 0; }

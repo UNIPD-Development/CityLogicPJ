@@ -22,6 +22,7 @@ public class CityMetricsService implements CityObserver {
 
     @Override
     public synchronized void onCityUpdate(CityState state) {
+        if (state.getTick() == 0) history.clear();
         if (history.size() >= MAX_HISTORY) history.pollFirst();
         history.addLast(new TickSnapshot(
             state.getTick(),

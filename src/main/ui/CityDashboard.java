@@ -9,8 +9,10 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.awt.Desktop;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.net.URI;
 
 /*
  The dashboard registers itself as a CityObserver via the controller so it is updated automatically after every tick
@@ -107,7 +109,6 @@ public class CityDashboard extends JFrame implements CityObserver {
 
         add(buildHeaderPanel(), BorderLayout.NORTH);
         add(buildCenterPanel(), BorderLayout.CENTER);
-        add(buildLogPanel(),    BorderLayout.SOUTH);
     }
 
     // Header status bar
@@ -246,12 +247,18 @@ public class CityDashboard extends JFrame implements CityObserver {
         return l;
     }
 
-    //  Center: grid + controls
+    //  Center: grid + log (left) | controls (right)
     private JPanel buildCenterPanel() {
         JPanel center = new JPanel(new BorderLayout(4, 4));
         center.setBackground(PANEL_BG);
         center.setBorder(new EmptyBorder(6, 6, 6, 6));
-        center.add(buildGridPanel(),    BorderLayout.CENTER);
+
+        JPanel leftPanel = new JPanel(new BorderLayout(0, 4));
+        leftPanel.setBackground(PANEL_BG);
+        leftPanel.add(buildGridPanel(), BorderLayout.CENTER);
+        leftPanel.add(buildLogPanel(),  BorderLayout.SOUTH);
+
+        center.add(leftPanel,           BorderLayout.CENTER);
         center.add(buildControlPanel(), BorderLayout.EAST);
         return center;
     }
@@ -393,14 +400,18 @@ public class CityDashboard extends JFrame implements CityObserver {
         p.add(Box.createVerticalStrut(14));
 
         // Persistence
-        p.add(centeredSectionLabel("Persistence"));
-        p.add(Box.createVerticalStrut(4));
+       
+        p.add(Box.createVerticalStrut(6));
         p.add(centeredActionButton("Save City", () -> controller.saveCity(this)));
         p.add(Box.createVerticalStrut(4));
         p.add(centeredActionButton("Load City", () -> {
             controller.loadCity(this);
             refreshGrid();
         }));
+        p.add(Box.createVerticalStrut(4));
+        p.add(centeredActionButton("New Game", this::confirmNewGame));
+        p.add(Box.createVerticalStrut(4));
+        p.add(centeredActionButton("Web Dashboard", this::openWebDashboard));
         p.add(Box.createVerticalStrut(14));
 
         // City Stats
@@ -755,6 +766,31 @@ public class CityDashboard extends JFrame implements CityObserver {
             btn.setText(emoji);
             btn.setForeground(Color.WHITE);
             btn.setToolTipText("[" + r + "," + c + "] " + b.getDescription());
+        }
+    }
+
+    private void confirmNewGame() {
+        int choice = JOptionPane.showConfirmDialog(
+            this,
+            "Start a new game? All unsaved progress will be lost.",
+            "New Game",
+            JOptionPane.YES_NO_OPTION,
+            JOptionPane.WARNING_MESSAGE
+        );
+        if (choice == JOptionPane.YES_OPTION) {
+            controller.resetGame();
+            logArea.setText("");
+            setPolicyToggle(true);
+        }
+    }
+
+    private void openWebDashboard() {
+        try {
+            Desktop.getDesktop().browse(new URI("http://localhost:8080"));
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this,
+                "Cannot open browser: " + ex.getMessage(),
+                "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 

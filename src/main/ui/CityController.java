@@ -92,7 +92,12 @@ public class CityController {
         }
     }
 
-    // Observer registration 
+    // Resets the simulation to a fresh state
+    public void resetGame() {
+        engine.reset();
+    }
+
+    // Observer registration
 
     public void registerObserver(CityObserver o) { engine.addObserver(o); }
 

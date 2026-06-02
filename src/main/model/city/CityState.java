@@ -73,6 +73,16 @@ public class CityState {
 
     public void incrementTick() { this.tick++; }
 
+    public void reset() {
+        this.budget     = 1000.0;
+        this.population = 0;
+        this.pollution  = 0.0;
+        this.happiness  = 50.0;
+        this.energy     = 0.0;
+        this.tick       = 0;
+        this.buildings  = new ArrayList<>();
+    }
+
     @JsonIgnore // Excluded from JSON persistence
 
     // method to calculate the health based on pollution and budget
