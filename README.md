@@ -1,26 +1,88 @@
-# SimCity Lite Engine Project
-**Software Engineering Exam Project — A.A. 2025-26**
+# CityLogic — SimCity Lite Engine
 
-Havaianas' group:
-Giulio Fastro
-Giada Izzo
-Angela Muggioli
-Edoardo Ongaro
+### Progetto d'Esame di Ingegneria del Software — A.A. 2025-2026
+
+**Gruppo Havaianas**
+
+* Giulio Fastro
+* Giada Izzo
+* Angela Muggioli
+* Edoardo Ongaro
 
 
-## 1. Descrizione del Progetto
 
-CityLogic è un motore di simulazione urbana rule-based scritto in Java.
-L'utente gestisce la crescita di una città su una griglia logica 20×20, posizionando edifici e infrastrutture, attivando politiche cittadine e avanzando la simulazione tick per tick.
+# 1. Descrizione del Progetto
 
-**City Health** è l'indicatore sintetico del benessere della città, calcolato da:
-- **Budget** — disponibilità finanziaria del comune
-- **Population** — numero di residenti
-- **Pollution** — livello di inquinamento (0–100)
-- **Happiness** — benessere dei cittadini (0–100)
-- **Energy** — energia totale del sistema
+**CityLogic** è un motore di simulazione urbana rule-based sviluppato in Java.
 
-### Design Pattern implementati
+L'utente gestisce la crescita di una città costruendo edifici e infrastrutture su una griglia logica 20×20, applicando politiche cittadine e avanzando la simulazione attraverso unità temporali discrete (*tick*).
+
+L'obiettivo è mantenere una città sostenibile e in crescita bilanciando sviluppo economico, popolazione, consumo energetico, felicità dei cittadini e impatto ambientale.
+
+
+
+# 2. Funzionalità Principali
+
+* Costruzione di edifici su una griglia 20×20
+* Simulazione urbana tick-based
+* Gestione del budget cittadino
+* Crescita e monitoraggio della popolazione
+* Sistema energetico
+* Sistema di inquinamento ambientale
+* Indicatore di felicità dei cittadini
+* Politiche cittadine modificabili a runtime
+* Gestione di eventi e disastri
+* Salvataggio e caricamento dello stato della città
+* Dashboard desktop Swing
+* Dashboard Web con monitoraggio in tempo reale
+* REST API per esposizione delle metriche della simulazione
+
+
+
+# 3. Metriche della Città
+
+Lo stato della città viene monitorato attraverso le seguenti metriche:
+
+* **Budget** — disponibilità finanziaria del comune
+* **Population** — numero totale di residenti
+* **Pollution** — livello di inquinamento (0–100)
+* **Happiness** — benessere medio dei cittadini (0–100)
+* **Energy** — energia disponibile nel sistema
+
+## City Health
+
+**City Health** rappresenta un indicatore sintetico dello stato complessivo della città.
+
+Il valore viene calcolato combinando:
+
+* Budget
+* Population
+* Happiness
+* Energy
+* Pollution (fattore penalizzante)
+
+Il risultato finale viene normalizzato nell'intervallo **0–100**, dove valori più elevati indicano una città maggiormente prospera e sostenibile.
+
+
+
+# 4. Ciclo di Simulazione
+
+La simulazione avanza tramite il pulsante **Next Tick**.
+
+Ad ogni tick vengono eseguite le seguenti operazioni:
+
+1. Aggiornamento degli effetti prodotti dagli edifici.
+2. Applicazione della politica cittadina attiva.
+3. Aggiornamento delle metriche della città.
+4. Eventuale gestione di eventi o disastri.
+5. Calcolo del nuovo valore di City Health.
+6. Notifica degli observer registrati.
+
+Questo approccio rende il comportamento del motore deterministico e facilmente testabile.
+
+
+
+# 5. Architettura e Design Pattern
 
 Il progetto applica quattro pattern GoF/architetturali. La scelta di ciascuno è motivata da un preciso principio di design — per la trattazione completa vedere [`docs/design.md`](docs/design.md).
 
@@ -30,162 +92,295 @@ Il progetto applica quattro pattern GoF/architetturali. La scelta di ciascuno è
 - **MVC**: `CityController` + `CityDashboard` — Separa la logica di dominio dalla presentazione; il dominio è testabile senza Swing
 
 
-## 2. Requisiti di Sistema
 
-- **Java (JDK)**: versione minima 17
-- **Maven**: versione minima 3.8
-- **Sistema Operativo**: Windows / macOS / Linux
-- **RAM consigliata**: 256 MB
-- **Browser**: qualsiasi browser moderno (per la web dashboard)
+# 6. Requisiti di Sistema
 
-Verificare la versione Java installata:
+* Java JDK 17 o superiore
+* Maven 3.8 o superiore
+* Windows, macOS o Linux
+* RAM consigliata: 512 MB
+
+Verifica della versione Java:
+
 ```bash
 java -version
 ```
 
 
-## 3. Installazione e Avvio
 
-### 3.1 Clonare il repository
+# 7. Installazione e Avvio
+
+## 7.1 Clonazione del Repository
+
 ```bash
 git clone https://github.com/<team>/citylogic.git
 cd citylogic
 ```
 
-### 3.2 Compilare e pacchettizzare
+## 7.2 Compilazione
+
 ```bash
 mvn clean package -DskipTests
 ```
 
-### 3.3 Avviare l'applicazione
+## 7.3 Avvio dell'Applicazione
+
 ```bash
 java -jar target/citylogic-1.0-SNAPSHOT.jar
 ```
 
-All'avvio si apre la finestra Swing **CityLogic Dashboard** e viene avviato il server web integrato sulla porta **8080**.
+All'avvio vengono eseguiti:
 
-### 3.4 Web Dashboard
+* Apertura della dashboard Swing
+* Avvio del server web embedded sulla porta 8080
 
-Mentre l'applicazione è in esecuzione, aprire nel browser:
-```
+
+
+# 8. Dashboard Web
+
+Con l'applicazione in esecuzione, aprire il browser all'indirizzo:
+
+```text
 http://localhost:8080
 ```
 
-La dashboard mostra in tempo reale (aggiornamento ogni 5 secondi):
-- Valori correnti di Budget, Population, Pollution, Happiness, Energy, City Health
-- Grafici storici per ogni metrica (ultimi 100 tick)
-- Banner di allerta in caso di disastro attivo
+La dashboard web mostra:
 
-La simulazione rimane controllata dalla finestra Swing; la web dashboard è di sola lettura.
+* Budget
+* Population
+* Pollution
+* Happiness
+* Energy
+* City Health
 
-### 3.5 Eseguire i test
-```bash
-mvn test
-```
+Sono inoltre disponibili:
+
+* Grafici storici delle metriche (ultimi 100 tick)
+* Aggiornamento automatico ogni 5 secondi
+* Banner di allerta in caso di disastro attivo
+
+La dashboard web è esclusivamente di monitoraggio; il controllo della simulazione rimane affidato all'interfaccia Swing.
+
 Il report JUnit viene generato in `test-report.txt` e nei file individuali in `target/surefire-reports/`.
 
 
-## 4. Utilizzo dell'Applicazione
 
-### Interfaccia Swing
-- **Griglia (20×20)**: click sinistro per posizionare l'edificio selezionato; click destro per rimuoverlo.
-- **Selettore tipo edificio**: sceglie il tipo da costruire (`residential`, `industrial`, `commercial`, `powerplant`, `park`, `road`).
-- **Next Tick**: avanza la simulazione di un'unità temporale.
-- **Green / Industrial Policy**: cambia la politica attiva (Strategy Pattern).
-- **Save City**: salva lo stato in `citylogic.json` nella directory corrente.
-- **Load City**: carica uno stato precedentemente salvato.
+# 9. Utilizzo dell'Applicazione
 
-<<<<<<< HEAD
+## Griglia
 
-=======
->>>>>>> 2d6b3765ad85110387a982b95cb803483a28533c
-### Legenda colori griglia
+* Click sinistro: posizionamento edificio
+* Click destro: rimozione edificio
+
+## Tipologie di Edifici
+
+* Residential
+* Industrial
+* Commercial
+* PowerPlant
+* Park
+* Road
+
+## Controlli Disponibili
+
+### Next Tick
+
+Avanza la simulazione di un'unità temporale.
+
+### Green Policy
+
+Attiva una politica orientata alla riduzione dell'inquinamento.
+
+### Industrial Policy
+
+Attiva una politica orientata alla crescita economica e industriale.
+
+### Save City
+
+Salva lo stato corrente della città nel file:
+
+```text
+citylogic.json
+```
+
+### Load City
+
+Ripristina una città precedentemente salvata.
+
+
+
+# 10. Legenda Colori
 
 | Colore       | Tipo        |
-|--------------|-------------|
-| Verde scuro  | Residential |
-| Arancio      | Industrial  |
+| ------------ | ----------- |
+| Verde Scuro  | Residential |
+| Arancione    | Industrial  |
 | Blu          | Commercial  |
 | Giallo       | PowerPlant  |
-| Verde chiaro | Park        |
+| Verde Chiaro | Park        |
 | Grigio       | Road        |
 
-### Regola importante
-Le zone **Residential** crescono con velocità doppia (+10 pop/tick) solo se esiste una **PowerPlant** entro raggio 3 celle (distanza di Chebyshev).
 
 
-## 5. Struttura del Progetto
+# 11. Regole di Simulazione
 
+## Crescita Residenziale
+
+Le zone **Residential** aumentano la popolazione di:
+
+```text
++5 abitanti per tick
 ```
+
+La crescita raddoppia a:
+
+```text
++10 abitanti per tick
+```
+
+quando è presente almeno una **PowerPlant** entro una distanza di Chebyshev pari a 3 celle.
+
+Questa regola simula la necessità di infrastrutture energetiche per sostenere l'espansione urbana.
+
+
+
+# 12. Struttura del Progetto
+
+```text
 citylogic/
 ├── pom.xml
 ├── README.md
 ├── docs/
-│   └── design.md                 ← documento di design (UML, pattern)
+│   └── design.md
 └── src/
     ├── main/
     │   ├── Main.java
-    │   ├── engine/               SimulationEngine
+    │   ├── engine/
     │   ├── model/
-    │   │   ├── buildings/        Building, Residential, Industrial,
-    │   │   │                     Commercial, PowerPlant, Park, Road
-    │   │   ├── city/             CityState
-    │   │   ├── grid/             Cell, UrbanGrid
-    │   │   └── disaster/         DisasterManager
-    │   ├── policy/               CityPolicy, GreenPolicy,
-    │   │                         IndustrialExpansionPolicy
-    │   ├── factory/              BuildingFactory, DefaultBuildingFactory
-    │   ├── observer/             CityObserver, StatusLogger
-    │   ├── persistence/          SaveManager
-    │   ├── ui/                   CityController, CityDashboard
-    │   ├── web/                  WebConfig, CityApiController,
-    │   │                         CityMetricsService
+    │   │   ├── buildings/
+    │   │   ├── city/
+    │   │   ├── grid/
+    │   │   └── disaster/
+    │   ├── policy/
+    │   ├── factory/
+    │   ├── observer/
+    │   ├── persistence/
+    │   ├── ui/
+    │   ├── web/
     │   └── resources/
-    │       ├── application.properties
-    │       └── static/           index.html, style.css, dashboard.js
+    │       └── static/
     └── test/
-        ├── engine/               SimulationEngineTest
-        ├── factory/              BuildingFactoryTest
-        ├── model/city/           CityStateTest
-        ├── model/disaster/       DisasterManagerTest
-        ├── model/grid/           UrbanGridTest
-        ├── persistence/          SaveManagerTest
-        ├── policy/               PolicyTest
-        └── ui/                   CityControllerTest
 ```
 
 
-## 6. Librerie Principali Utilizzate
 
-- **Jackson Databind 2.17.1** — Serializzazione JSON (save/load).
-  Scelto per il supporto nativo alle annotazioni `@JsonTypeInfo` e `@JsonSubTypes`,
-  indispensabili per la serializzazione polimorfica della gerarchia `Building`.
+# 13. Esecuzione dei Test
 
-- **Spring Boot 3.3.4** — Server web embedded (Tomcat) e REST API.
-  Espone gli endpoint `/api/state` e `/api/history` consumati dalla web dashboard.
-  Avviato in background dallo stesso processo della Swing UI.
+Eseguire tutti i test:
 
-- **Chart.js 4.4.0** — Grafici interattivi nella web dashboard (caricato da CDN).
+```bash
+mvn test
+```
 
-- **JUnit Jupiter 5.10.2** — Unit testing.
-  Usato con Maven Surefire per la generazione automatica del report
-  in `target/surefire-reports/`.
+I report vengono generati in:
 
-- **Java Swing (JDK 17)** — Dashboard grafica principale.
-  Disponibile nativamente nel JDK senza dipendenze aggiuntive;
-  la UI è rigorosamente separata dalla logica (MVC).
+```text
+target/surefire-reports/
+```
 
+e nel file:
 
-## 7. Strumenti AI Utilizzati
+```text
+test-report.txt
+```
 
 
-- **User Stories** — Bozza iniziale delle 12 storie tramite Claude Opus 4.7;
-  riviste e adattate dal team su Jira.
 
-- **Design UML** — Notebooklm — Skeleton iniziale di domain model, system sequence diagrams, design class model   e internal sequence diagrams; raffinati manualmente dal team.
+# 14. Librerie Utilizzate
 
-- **Codice** — Claude Code — Generazione boilerplate (building classes, Jackson config,
-  Swing layout, Spring Boot web layer); ogni classe è stata compresa e motivata.
+## Jackson Databind 2.17.1
 
-- **Unit Test** — Claude Code — Edge case per `SimulationEngineTest`, `PolicyTest`,
-  `DisasterManagerTest` (es. budget negativo, griglia vuota, disastri deterministici).
+Utilizzato per:
+
+* serializzazione JSON
+* persistenza dello stato della città
+
+La libreria supporta la serializzazione polimorfica della gerarchia `Building` tramite:
+
+* `@JsonTypeInfo`
+* `@JsonSubTypes`
+
+## Spring Boot 3.3.4
+
+Utilizzato per:
+
+* server web embedded
+* REST API
+* dashboard web
+
+Espone gli endpoint:
+
+```text
+/api/state
+/api/history
+```
+
+## Chart.js 4.4.0
+
+Utilizzato per la visualizzazione dei grafici storici nella dashboard web.
+
+## JUnit Jupiter 5.10.2
+
+Framework di unit testing utilizzato insieme a Maven Surefire.
+
+## Java Swing
+
+Framework grafico utilizzato per la dashboard desktop secondo il pattern MVC.
+
+
+
+# 15. Strumenti AI Utilizzati
+
+L'utilizzo di strumenti AI è stato limitato a supporto della produttività e della generazione di materiale preliminare.
+
+## User Stories
+
+Bozza iniziale delle user stories generata tramite Claude Opus e successivamente revisionata e adattata dal team.
+
+## Design UML
+
+Generazione di una struttura preliminare di:
+
+* Domain Model
+* System Sequence Diagram
+* Design Class Diagram
+* Internal Sequence Diagram
+
+tramite NotebookLM, successivamente raffinata manualmente.
+
+## Codice
+
+Claude Code è stato utilizzato per generare:
+
+* boilerplate delle classi Building
+* configurazione Jackson
+* layout Swing
+* layer Web Spring Boot
+
+Ogni componente è stato revisionato, compreso e integrato manualmente dal team.
+
+## Unit Test
+
+Claude Code è stato utilizzato come supporto per la generazione di casi limite relativi a:
+
+* SimulationEngine
+* Policy
+* DisasterManager
+
+in scenari quali:
+
+* budget negativo
+* griglia vuota
+* disastri deterministici
+
+Tutti gli artefatti generati tramite strumenti AI sono stati revisionati, verificati e adattati dal team prima dell'integrazione nel progetto.
