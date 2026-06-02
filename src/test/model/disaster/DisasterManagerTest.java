@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -23,7 +24,11 @@ class DisasterManagerTest {
 
     @BeforeEach
     void setUp() {
-        manager     = new DisasterManager();
+        // 0.99 is always above the sum of all disaster probabilities (0.15),
+        // so no random disaster ever triggers — tests stay deterministic.
+        manager     = new DisasterManager(new Random() {
+            @Override public double nextDouble() { return 0.99; }
+        });
         state       = new CityState();
         grid        = new UrbanGrid();
         noBuildings = new ArrayList<>();
