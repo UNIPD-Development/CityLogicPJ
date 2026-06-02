@@ -3,7 +3,7 @@
 ### 1. Domain Model:
 Il Modello di Dominio rappresenta le classi concettuali del mondo reale del nostro simulatore cittadino, identificando entità chiave come `CityState`, `Building` e `Grid` e le loro relazioni. Questo modello aiuta a colmare il divario rappresentazionale tra i requisiti e l'implementazione software.
 
-![alt text](img/domain_model.png)
+![alt text](img/image-4.png)
 
 ### 2. System Sequence Diagrams
 Questi diagrammi illustrano le interazioni dinamiche dall'esterno, trattando il sistema come una scatola nera. Mostrano gli eventi generati dall'attore (il Sindaco) per gli scenari principali, come la costruzione di un edificio (`placeBuilding`), l'avanzamento del tempo (`nextTick`) e la gestione dei salvataggi, evidenziando le risposte e le alternative logiche.
@@ -26,7 +26,7 @@ Questi diagrammi illustrano le interazioni dinamiche dall'esterno, trattando il 
 
 ### 3. Design Class Model
 
-![alt text](img/image-4.png)
+![alt text](img/image-2.png)
 
 #### 3.1 Strategy — `CityPolicy`
 

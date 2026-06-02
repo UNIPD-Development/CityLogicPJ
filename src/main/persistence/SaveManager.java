@@ -22,8 +22,7 @@ public class SaveManager {
         mapper.enable(SerializationFeature.INDENT_OUTPUT); // pretty-print JSON
     }
 
-    //Save 
-
+    // Save
    
     public void save(SimulationEngine engine, String filePath) throws IOException {
         CityState live = engine.getState();
@@ -69,7 +68,7 @@ public class SaveManager {
         System.out.println("[LOAD] City loaded from " + filePath);
     }
 
-    //  Helpers funct.
+    // Helper method for policy reconstruction
 
     private CityPolicy resolvePolicy(String name) {
         return switch (name != null ? name : "") {

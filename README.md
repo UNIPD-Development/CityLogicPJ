@@ -95,6 +95,10 @@ Il report JUnit viene generato in `test-report.txt` e nei file individuali in `t
 - **Save City**: salva lo stato in `citylogic.json` nella directory corrente.
 - **Load City**: carica uno stato precedentemente salvato.
 
+<<<<<<< HEAD
+
+=======
+>>>>>>> 2d6b3765ad85110387a982b95cb803483a28533c
 ### Legenda colori griglia
 
 | Colore       | Tipo        |
@@ -174,7 +178,6 @@ citylogic/
 
 ## 7. Strumenti AI Utilizzati
 
-Tutto il contenuto generato con AI è stato revisionato, compreso e motivato dal team.
 
 - **User Stories** — Bozza iniziale delle 12 storie tramite Claude Opus 4.7;
   riviste e adattate dal team su Jira.

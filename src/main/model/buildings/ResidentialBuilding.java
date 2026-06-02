@@ -11,7 +11,11 @@ import policy.CityPolicy;
 
  */
 public class ResidentialBuilding extends Building {
+<<<<<<< HEAD
+
+=======
     
+>>>>>>> 2d6b3765ad85110387a982b95cb803483a28533c
     private boolean powered = false;
 
     public ResidentialBuilding() {}
@@ -28,7 +32,7 @@ public class ResidentialBuilding extends Building {
         state.setHappiness(Math.min(100, state.getHappiness() + 1));
     }
 
-    // check the PowerSource for the rule :  "population bonus is doubled when a PowerPlant exists within radius 3"
+    // Residential growth is increased when a nearby PowerPlant is available
     @Override public boolean isPowerSource()    { return false; }
     @Override public String  getDescription()   { return "House: +pop, -budget, +happiness"; }
     @Override public int getEnergyConsumption() { return 2; }

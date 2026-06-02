@@ -2,8 +2,8 @@ package policy;
 
 // Industrial Expansion Policy
 
- /*   - Pollution modifier: ×1.30  (+30%)
-   - Income modifier:    ×1.20  (+20%)
+ /*     - Pollution modifier: ×1.30  (+30%)
+        - Income modifier:    ×1.20  (+20%)
  */
 public class IndustrialExpansionPolicy implements CityPolicy {
 
