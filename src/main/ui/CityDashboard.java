@@ -408,8 +408,7 @@ public class CityDashboard extends JFrame implements CityObserver {
         p.add(Box.createVerticalStrut(4));
         p.add(buildStatsTable());
 
-        p.add(Box.createVerticalStrut(16));
-        p.add(buildStatsTable());
+    
 
         p.add(Box.createVerticalGlue());
         return p;
