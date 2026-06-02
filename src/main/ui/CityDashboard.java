@@ -400,8 +400,6 @@ public class CityDashboard extends JFrame implements CityObserver {
         p.add(Box.createVerticalStrut(14));
 
         // Persistence
-        p.add(centeredSectionLabel("Persistence"));
-        p.add(Box.createVerticalStrut(4));
         p.add(centeredActionButton("Save City", () -> controller.saveCity(this)));
         p.add(Box.createVerticalStrut(4));
         p.add(centeredActionButton("Load City", () -> {
