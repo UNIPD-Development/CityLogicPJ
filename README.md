@@ -1,7 +1,7 @@
 # SimCity Lite Engine Project
 **Software Engineering Exam Project — A.A. 2025-26**
 
-Havaianas' group
+Havaianas' group:
 Giulio Fastro
 Giada Izzo
 Angela Muggioli
@@ -182,8 +182,7 @@ citylogic/
 - **User Stories** — Bozza iniziale delle 12 storie tramite Claude Opus 4.7;
   riviste e adattate dal team su Jira.
 
-- **Design UML** — Skeleton iniziale di class diagram e sequence diagrams;
-  raffinati manualmente dal team.
+- **Design UML** — Notebooklm — Skeleton iniziale di domain model, system sequence diagrams, design class model   e internal sequence diagrams; raffinati manualmente dal team.
 
 - **Codice** — Claude Code — Generazione boilerplate (building classes, Jackson config,
   Swing layout, Spring Boot web layer); ogni classe è stata compresa e motivata.
