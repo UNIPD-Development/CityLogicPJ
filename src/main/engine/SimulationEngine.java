@@ -94,6 +94,15 @@ public class SimulationEngine {
 
     // Observer management 
 
+    public void reset() {
+        grid.clear();
+        state.reset();
+        disasterManager.reset();
+        policy = new GreenPolicy();
+        lastDisasterEvents = new ArrayList<>();
+        notifyObservers();
+    }
+
     public void addObserver(CityObserver o)    { observers.add(o); }
     public void removeObserver(CityObserver o) { observers.remove(o); }
 
