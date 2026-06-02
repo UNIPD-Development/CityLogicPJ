@@ -1,6 +1,5 @@
-# DOCUMENTO DI SYSTEM TEST (ST) - COMPREHENSIVE REPORT
-**Progetto:** SimCity Replica App  
-**File di Specifica di Riferimento:** user-stories.pages  
+# DOCUMENTO DI SYSTEM TEST (ST) 
+ 
 **Copertura:** 13 / 13 User Stories (US)  
 
 ---
