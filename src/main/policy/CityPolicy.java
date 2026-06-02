@@ -1,6 +1,6 @@
 package policy;
 
-//CityPolicy interface.
+// Strategy interface for dynamic city policy effects
 
 public interface CityPolicy {
 

@@ -3,8 +3,9 @@ package model.grid;
 import model.buildings.Building;
 
 /**
- *  Cell in the 20x20
+ * Represents a single cell in the urban grid.
  */
+
 public class Cell {
 
     private int row;

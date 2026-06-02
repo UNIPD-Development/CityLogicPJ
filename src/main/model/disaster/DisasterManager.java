@@ -22,7 +22,10 @@ public class DisasterManager {
     private int economicCrashTicks = 0;
     private int fireTicks          = 0;
 
-    private final Random random = new Random();
+    private final Random random;
+
+    public DisasterManager()            { this.random = new Random(); }
+    public DisasterManager(Random rng)  { this.random = rng; }
 
     public List<String> processTick(CityState state, List<Building> buildings, UrbanGrid grid) {
         List<String> events = new ArrayList<>();

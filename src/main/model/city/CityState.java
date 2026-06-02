@@ -17,7 +17,7 @@ public class CityState {
     private double energy;
     private int    tick;
     private String         policyName;
-    private List<Building> buildings;
+    private List<Building> buildings = new ArrayList<>();
 
 
     @JsonIgnore
@@ -44,7 +44,7 @@ public class CityState {
     }
 
 
-    // Helper funct. to mantain min<=val<=max
+    // Helper method to maintain values within valid bounds
 
     private double clamp(double val, double min, double max) {
         return Math.max(min, Math.min(max, val));
@@ -73,7 +73,7 @@ public class CityState {
 
     public void incrementTick() { this.tick++; }
 
-    @JsonIgnore // to be ignore in thecitylogic_save.json
+    @JsonIgnore // Excluded from JSON persistence
 
     // method to calculate the health based on pollution and budget
     public double getCityHealth() {
