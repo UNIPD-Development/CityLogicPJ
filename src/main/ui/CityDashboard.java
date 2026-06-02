@@ -142,7 +142,7 @@ public class CityDashboard extends JFrame implements CityObserver {
             leftLabels.add(l);
         }
 
-        JButton btnInfo = new JButton("ℹ") {
+        JButton btnInfo = new JButton("i") {
             @Override
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
