@@ -1,5 +1,5 @@
 # System Test: Simulatore Urbanistico (CityLogic)
----
+--- 
 
 | User Story | Criterio di Accettazione | Esito | Eventuali note |
 | :--- | :--- | :--- | :--- |
