@@ -1,0 +1,173 @@
+:root {
+    --bg:     #0d1117;
+    --card:   #161b22;
+    --border: #21262d;
+    --text:   #e6edf3;
+    --muted:  #8b949e;
+    --green:  #3fb950;
+    --yellow: #d29922;
+    --red:    #f85149;
+    --blue:   #58a6ff;
+    --purple: #bc8cff;
+    --orange: #e3b341;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+}
+
+/* ── Header ── */
+header {
+    background: var(--card);
+    padding: 0.9rem 1.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+header h1 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+}
+
+.chips {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.chip {
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+}
+
+.chip.tick   { background: #1a2f1a; color: var(--green);  border-color: #2a4a2a; }
+.chip.policy { background: #1a2540; color: var(--blue);   border-color: #1e3a6e; }
+
+/* ── Disaster Banner ── */
+.disaster-banner {
+    display: none;
+    text-align: center;
+    background: #2d1010;
+    color: #ff8080;
+    padding: 0.5rem 1rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border-bottom: 1px solid #5a1c1c;
+    letter-spacing: 0.02em;
+    transition: all 0.3s ease;
+}
+
+.disaster-banner.visible { display: block; }
+
+/* ── Stats Bar ── */
+.stats-bar {
+    display: flex;
+    flex-wrap: wrap;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+}
+
+.stat {
+    flex: 1;
+    min-width: 110px;
+    padding: 0.85rem 1rem;
+    border-right: 1px solid var(--border);
+    text-align: center;
+    position: relative;
+}
+
+.stat:last-child { border-right: none; }
+
+.stat .label {
+    font-size: 0.62rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 500;
+}
+
+.stat .value {
+    font-size: 1.55rem;
+    font-weight: 700;
+    margin-top: 0.2rem;
+    line-height: 1.1;
+}
+
+.stat .delta {
+    font-size: 0.65rem;
+    margin-top: 0.15rem;
+    min-height: 1.1em;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+/* Colored top-border accent per stat */
+#v-budget { color: var(--green); }
+#v-pop    { color: var(--blue); }
+#v-poll   { color: var(--red); }
+#v-hap    { color: var(--yellow); }
+#v-energy { color: var(--purple); }
+#v-health { color: var(--orange); }
+
+.stat:nth-child(1) { border-top: 3px solid var(--green); }
+.stat:nth-child(2) { border-top: 3px solid var(--blue); }
+.stat:nth-child(3) { border-top: 3px solid var(--red); }
+.stat:nth-child(4) { border-top: 3px solid var(--yellow); }
+.stat:nth-child(5) { border-top: 3px solid var(--purple); }
+.stat:nth-child(6) { border-top: 3px solid var(--orange); }
+
+/* ── Chart cards ── */
+main {
+    padding: 1.25rem 1.75rem;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+}
+
+@media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    padding: 1.1rem 1.1rem 0.9rem;
+    transition: border-color 0.2s ease;
+}
+
+.card:hover { border-color: #30374a; }
+
+.card h2 {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.85rem;
+}
+
+.chart-wrap { position: relative; height: 200px; }
+
+/* ── Footer ── */
+footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.7rem;
+    padding: 0.85rem;
+    border-top: 1px solid var(--border);
+    margin-top: 0.5rem;
+}

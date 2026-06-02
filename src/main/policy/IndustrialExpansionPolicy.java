@@ -18,7 +18,7 @@ public class IndustrialExpansionPolicy implements CityPolicy {
     }
 
     @Override
-    public String getName() { return "IndustrialExpansionPolicy"; }
+    public String getName() { return "IndustrialPolicy"; }
 
     @Override
     public String toString() { return "Industrial Expansion (+20% income, +30% pollution)"; }
