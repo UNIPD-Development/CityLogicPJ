@@ -10,14 +10,14 @@ import java.util.List;
 
 public class CityState {
 
-    private double budget;
-    private int    population;
-    private double pollution;
-    private double happiness;
-    private double energy;
-    private int    tick;
-    private String         policyName;
-    private List<Building> buildings = new ArrayList<>();
+    private volatile double budget;
+    private volatile int    population;
+    private volatile double pollution;
+    private volatile double happiness;
+    private volatile double energy;
+    private volatile int    tick;
+    private volatile String         policyName;
+    private volatile List<Building> buildings = new ArrayList<>();
 
 
     @JsonIgnore

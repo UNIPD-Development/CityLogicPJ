@@ -10,7 +10,7 @@ import java.util.Map;
 @SpringBootApplication
 public class WebConfig {
 
-    private static CityController sharedController;
+    private static volatile CityController sharedController;
 
     public static void launch(CityController controller, String[] args) {
         sharedController = controller;

@@ -71,8 +71,8 @@ class SaveManagerTest {
         engine.getGrid().clear();
         saveManager.load(engine, TEMP_FILE);
 
-        Building b1 = engine.getGrid().getCell(3, 4).getBuilding();
-        Building b2 = engine.getGrid().getCell(1, 1).getBuilding();
+        Building b1 = engine.getGrid().getCell(new model.grid.GridPosition(3, 4)).getBuilding();
+        Building b2 = engine.getGrid().getCell(new model.grid.GridPosition(1, 1)).getBuilding();
 
         assertNotNull(b1, "Industrial building should be restored");
         assertNotNull(b2, "PowerPlant should be restored");

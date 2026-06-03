@@ -12,7 +12,7 @@ import policy.CityPolicy;
  */
 public class ResidentialBuilding extends Building {
 
-    private boolean powered = false;
+    private volatile boolean powered = false;
 
     public ResidentialBuilding() {}
 

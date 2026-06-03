@@ -10,7 +10,10 @@ import policy.CityPolicy;
 import policy.GreenPolicy;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import model.grid.GridPosition;
 
 
 
@@ -25,11 +28,11 @@ public class SimulationEngine {
 
     private final UrbanGrid  grid;
     private final CityState  state;
-    private CityPolicy       policy;
+    private volatile CityPolicy       policy;
 
-    private final List<CityObserver>  observers       = new ArrayList<>();
+    private final List<CityObserver>  observers          = new CopyOnWriteArrayList<>();
     private final DisasterManager     disasterManager;
-    private       List<String>        lastDisasterEvents = new ArrayList<>();
+    private volatile List<String>     lastDisasterEvents = new ArrayList<>();
 
     // Constructor
 
@@ -52,7 +55,7 @@ public class SimulationEngine {
         // Mark residential buildings as powered
         for (Building b : buildings) {
             if (b instanceof ResidentialBuilding res) {
-                boolean powered = grid.hasPowerSourceNearby(b.getRow(), b.getCol(), POWER_RADIUS);
+                boolean powered = grid.hasPowerSourceNearby(new GridPosition(b.getRow(), b.getCol()), POWER_RADIUS);
                 res.setPowered(powered);
             }
         }
@@ -125,5 +128,5 @@ public class SimulationEngine {
     public UrbanGrid        getGrid()               { return grid; }
     public CityState        getState()              { return state; }
     public DisasterManager  getDisasterManager()    { return disasterManager; }
-    public List<String>     getLastDisasterEvents() { return lastDisasterEvents; }
+    public List<String>     getLastDisasterEvents() { return Collections.unmodifiableList(lastDisasterEvents); }
 }

@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import factory.DefaultBuildingFactory;
 import model.buildings.Building;
+import model.grid.GridPosition;
 
 class UrbanGridTest {
 
@@ -27,8 +28,8 @@ class UrbanGridTest {
     void testPlaceAndGet() {
         Building b = factory.create("park", 2, 3);
         grid.place(b);
-        assertFalse(grid.getCell(2, 3).isEmpty());
-        assertEquals(b, grid.getCell(2, 3).getBuilding());
+        assertFalse(grid.getCell(new GridPosition(2, 3)).isEmpty());
+        assertEquals(b, grid.getCell(new GridPosition(2, 3)).getBuilding());
     }
 
     @Test
@@ -55,16 +56,16 @@ class UrbanGridTest {
     void testRemoveClearsCell() {
         Building b = factory.create("road", 5, 5);
         grid.place(b);
-        Building removed = grid.remove(5, 5);
+        Building removed = grid.remove(new GridPosition(5, 5));
         assertEquals(b, removed);
-        assertTrue(grid.getCell(5, 5).isEmpty());
+        assertTrue(grid.getCell(new GridPosition(5, 5)).isEmpty());
     }
 
     @Test
     @DisplayName("Remove on empty cell returns null without throwing")
     void testRemoveEmptyCellReturnsNull() {
         assertDoesNotThrow(() -> {
-            Building removed = grid.remove(0, 0);
+            Building removed = grid.remove(new GridPosition(0, 0));
             assertNull(removed);
         });
     }
@@ -95,25 +96,25 @@ class UrbanGridTest {
     @DisplayName("hasPowerSourceNearby returns true when power plant is within radius")
     void testHasPowerSourceNearby_withinRadius() {
         grid.place(factory.create("powerplant", 5, 5));
-        assertTrue(grid.hasPowerSourceNearby(5, 5, 3), "Same cell should be within radius");
-        assertTrue(grid.hasPowerSourceNearby(5, 8, 3), "3 columns away should be within radius 3");
-        assertTrue(grid.hasPowerSourceNearby(8, 5, 3), "3 rows away should be within radius 3");
-        assertTrue(grid.hasPowerSourceNearby(8, 8, 3), "Diagonal corner at distance 3 should be within radius");
+        assertTrue(grid.hasPowerSourceNearby(new GridPosition(5, 5), 3), "Same cell should be within radius");
+        assertTrue(grid.hasPowerSourceNearby(new GridPosition(5, 8), 3), "3 columns away should be within radius 3");
+        assertTrue(grid.hasPowerSourceNearby(new GridPosition(8, 5), 3), "3 rows away should be within radius 3");
+        assertTrue(grid.hasPowerSourceNearby(new GridPosition(8, 8), 3), "Diagonal corner at distance 3 should be within radius");
     }
 
     @Test
     @DisplayName("hasPowerSourceNearby returns false when power plant is outside radius")
     void testHasPowerSourceNearby_outsideRadius() {
         grid.place(factory.create("powerplant", 5, 5));
-        assertFalse(grid.hasPowerSourceNearby(9, 5, 3), "4 rows away should be outside radius 3");
-        assertFalse(grid.hasPowerSourceNearby(0, 0, 3), "Corner at (0,0) should be outside radius from (5,5)");
+        assertFalse(grid.hasPowerSourceNearby(new GridPosition(9, 5), 3), "4 rows away should be outside radius 3");
+        assertFalse(grid.hasPowerSourceNearby(new GridPosition(0, 0), 3), "Corner at (0,0) should be outside radius from (5,5)");
     }
 
     @Test
     @DisplayName("hasPowerSourceNearby returns false when no power plant is on the grid")
     void testHasPowerSourceNearby_noPowerPlant() {
         grid.place(factory.create("park", 5, 5));
-        assertFalse(grid.hasPowerSourceNearby(5, 5, 3), "Park is not a power source");
+        assertFalse(grid.hasPowerSourceNearby(new GridPosition(5, 5), 3), "Park is not a power source");
     }
 
     // ---- Cell tests ----
@@ -121,7 +122,7 @@ class UrbanGridTest {
     @Test
     @DisplayName("Cell is empty right after grid construction")
     void testCellIsEmptyInitially() {
-        Cell cell = grid.getCell(0, 0);
+        Cell cell = grid.getCell(new GridPosition(0, 0));
         assertTrue(cell.isEmpty());
         assertNull(cell.getBuilding());
     }
@@ -129,7 +130,7 @@ class UrbanGridTest {
     @Test
     @DisplayName("Cell reports correct row and column")
     void testCellRowCol() {
-        Cell cell = grid.getCell(7, 12);
+        Cell cell = grid.getCell(new GridPosition(7, 12));
         assertEquals(7,  cell.getRow());
         assertEquals(12, cell.getCol());
     }
@@ -139,7 +140,7 @@ class UrbanGridTest {
     void testCellIsNotEmptyWithBuilding() {
         Building b = factory.create("park", 3, 3);
         grid.place(b);
-        Cell cell = grid.getCell(3, 3);
+        Cell cell = grid.getCell(new GridPosition(3, 3));
         assertFalse(cell.isEmpty());
         assertEquals(b, cell.getBuilding());
     }
@@ -148,7 +149,7 @@ class UrbanGridTest {
     @DisplayName("Cell.clear() makes cell empty again")
     void testCellClear() {
         grid.place(factory.create("park", 4, 4));
-        Cell cell = grid.getCell(4, 4);
+        Cell cell = grid.getCell(new GridPosition(4, 4));
         cell.clear();
         assertTrue(cell.isEmpty());
         assertNull(cell.getBuilding());

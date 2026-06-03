@@ -2,6 +2,7 @@ package ui;
 
 import model.buildings.Building;
 import model.city.CityState;
+import model.grid.GridPosition;
 import model.grid.UrbanGrid;
 import observer.CityObserver;
 
@@ -273,7 +274,7 @@ public class CityDashboard extends JFrame implements CityObserver {
         gridButtons = new JButton[UrbanGrid.SIZE * UrbanGrid.SIZE];
         for (int r = 0; r < UrbanGrid.SIZE; r++) {
             for (int c = 0; c < UrbanGrid.SIZE; c++) {
-                final int row = r, col = c;
+                final GridPosition pos = new GridPosition(r, c);
                 JButton btn = new JButton() {
                     @Override
                     protected void paintComponent(Graphics g) {
@@ -301,15 +302,15 @@ public class CityDashboard extends JFrame implements CityObserver {
                 btn.setFocusPainted(false);
                 // Use best available emoji font for this platform
                 btn.setFont(new Font(EMOJI_FONT, FONT_PLAIN, 14));
-                btn.setToolTipText("[" + r + "," + c + "]");
+                btn.setToolTipText(pos.toString());
 
                 btn.addMouseListener(new MouseAdapter() {
                     @Override
                     public void mousePressed(MouseEvent e) {
                         if (SwingUtilities.isRightMouseButton(e)) {
-                            handleRemove(row, col);
+                            handleRemove(pos);
                         } else {
-                            handlePlace(row, col);
+                            handlePlace(pos);
                             isDragging = true;
                         }
                     }
@@ -321,7 +322,7 @@ public class CityDashboard extends JFrame implements CityObserver {
                     public void mouseEntered(MouseEvent e) {
                         // Paint while dragging (left button held)
                         if (isDragging && SwingUtilities.isLeftMouseButton(e)) {
-                            handlePlace(row, col);
+                            handlePlace(pos);
                         }
                     }
                 });
@@ -402,11 +403,25 @@ public class CityDashboard extends JFrame implements CityObserver {
         // Persistence
        
         p.add(Box.createVerticalStrut(6));
-        p.add(centeredActionButton("Save City", () -> controller.saveCity(this)));
+        p.add(centeredActionButton("Save City", () -> {
+            try {
+                controller.saveCity();
+                JOptionPane.showMessageDialog(this, "City saved to " + CityController.SAVE_FILE);
+            } catch (java.io.IOException e) {
+                JOptionPane.showMessageDialog(this, "Save failed: " + e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }));
         p.add(Box.createVerticalStrut(4));
         p.add(centeredActionButton("Load City", () -> {
-            controller.loadCity(this);
-            refreshGrid();
+            try {
+                controller.loadCity();
+                refreshGrid();
+                JOptionPane.showMessageDialog(this, "City loaded from " + CityController.SAVE_FILE);
+            } catch (java.io.IOException e) {
+                JOptionPane.showMessageDialog(this, "Load failed: " + e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            }
         }));
         p.add(Box.createVerticalStrut(4));
         p.add(centeredActionButton("New Game", this::confirmNewGame));
@@ -675,30 +690,26 @@ public class CityDashboard extends JFrame implements CityObserver {
     }
 
     // Grid event handlers
-    private void handlePlace(int row, int col) {
-        String err = controller.placeBuilding(selectedType, row, col);
-        if (err != null) {
-            if (err.startsWith("budget:")) {
-                // Always show budget errors, never flood with duplicates during drag
-                if (!isDragging) {
-                    String[] parts = err.split(":");
-                    log("⚠ You can't build a " + selectedType + " — Budget: " + parts[1] + "  Costo: " + parts[3]);
-                }
-            } else if (!isDragging) {
-                log("Cannot place: " + err);
-            }
-        } else {
-            refreshCell(row, col);
+    private void handlePlace(GridPosition pos) {
+        try {
+            controller.placeBuilding(selectedType, pos);
+            refreshCell(pos);
             String crashNote = controller.isEconomicCrashActive() ? " [ECONOMIC CRASH: cost x2]" : "";
-            log("Placed " + selectedType + " at [" + row + "," + col + "]" + crashNote);
+            log("Placed " + selectedType + " at " + pos + crashNote);
+        } catch (InsufficientBudgetException e) {
+            if (!isDragging)
+                log("⚠ You can't build a " + selectedType + " — Budget: " + e.getBudget() + "  Cost: " + e.getCost());
+        } catch (IllegalArgumentException e) {
+            if (!isDragging)
+                log("Cannot place: " + e.getMessage());
         }
     }
 
-    private void handleRemove(int row, int col) {
-        Building removed = controller.removeBuilding(row, col);
+    private void handleRemove(GridPosition pos) {
+        Building removed = controller.removeBuilding(pos);
         if (removed != null) {
-            refreshCell(row, col);
-            log("Removed " + removed.getName() + " from [" + row + "," + col + "]");
+            refreshCell(pos);
+            log("Removed " + removed.getName() + " from " + pos);
         }
     }
 
@@ -748,16 +759,16 @@ public class CityDashboard extends JFrame implements CityObserver {
     private void refreshGrid() {
         for (int r = 0; r < UrbanGrid.SIZE; r++)
             for (int c = 0; c < UrbanGrid.SIZE; c++)
-                refreshCell(r, c);
+                refreshCell(new GridPosition(r, c));
     }
 
-    private void refreshCell(int r, int c) {
-        JButton btn = gridButtons[r * UrbanGrid.SIZE + c];
-        Building b  = controller.getBuildingAt(r, c);
+    private void refreshCell(GridPosition pos) {
+        JButton btn = gridButtons[pos.row() * UrbanGrid.SIZE + pos.col()];
+        Building b  = controller.getBuildingAt(pos);
         if (b == null) {
             btn.setBackground(new Color(0xECEFF1));
             btn.setText("");
-            btn.setToolTipText("[" + r + "," + c + "] empty");
+            btn.setToolTipText(pos + " empty");
         } else {
             Color  color = BUILDING_COLORS.getOrDefault(b.getName(), Color.GRAY);
             String emoji = BUILDING_EMOJI.getOrDefault(b.getName(),
@@ -765,7 +776,7 @@ public class CityDashboard extends JFrame implements CityObserver {
             btn.setBackground(color);
             btn.setText(emoji);
             btn.setForeground(Color.WHITE);
-            btn.setToolTipText("[" + r + "," + c + "] " + b.getDescription());
+            btn.setToolTipText(pos + " " + b.getDescription());
         }
     }
 

@@ -1,6 +1,7 @@
 package ui;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.lang.reflect.Field;
 
@@ -12,6 +13,7 @@ import engine.SimulationEngine;
 import model.buildings.Building;
 import model.city.CityState;
 import model.disaster.DisasterManager;
+import model.grid.GridPosition;
 import model.grid.UrbanGrid;
 
 class CityControllerTest {
@@ -37,55 +39,60 @@ class CityControllerTest {
     // ---- placeBuilding ----
 
     @Test
-    @DisplayName("placeBuilding succeeds: returns null and deducts placement cost from budget")
+    @DisplayName("placeBuilding succeeds: deducts placement cost from budget")
     void testPlaceBuilding_success() {
         state.setBudget(5000);
-        String result = controller.placeBuilding("park", 0, 0); // park costs 100
-        assertNull(result, "Should return null on success");
+        assertDoesNotThrow(() -> controller.placeBuilding("park", new GridPosition(0, 0)));
         assertEquals(4900, state.getBudget(), 0.01);
-        assertNotNull(controller.getBuildingAt(0, 0));
+        assertNotNull(controller.getBuildingAt(new GridPosition(0, 0)));
     }
 
     @Test
-    @DisplayName("placeBuilding fails when budget is insufficient: returns budget error string")
+    @DisplayName("placeBuilding throws InsufficientBudgetException when budget is too low")
     void testPlaceBuilding_insufficientBudget() {
         state.setBudget(10); // park costs 100
-        String result = controller.placeBuilding("park", 1, 1);
-        assertNotNull(result);
-        assertTrue(result.startsWith("budget:"), "Error format must start with 'budget:'");
-        assertNull(controller.getBuildingAt(1, 1), "Building must not be placed");
+        InsufficientBudgetException ex = assertThrows(
+            InsufficientBudgetException.class,
+            () -> controller.placeBuilding("park", new GridPosition(1, 1))
+        );
+        assertEquals(10, ex.getBudget());
+        assertEquals(100, ex.getCost());
+        assertNull(controller.getBuildingAt(new GridPosition(1, 1)), "Building must not be placed");
     }
 
     @Test
-    @DisplayName("placeBuilding fails when cell is already occupied: returns occupied error")
+    @DisplayName("placeBuilding throws IllegalArgumentException when cell is already occupied")
     void testPlaceBuilding_occupiedCell() {
         state.setBudget(5000);
-        controller.placeBuilding("park", 2, 2);
-        String result = controller.placeBuilding("road", 2, 2);
-        assertNotNull(result);
-        assertTrue(result.contains("occupied"), "Error message should mention 'occupied'");
+        controller.placeBuilding("park", new GridPosition(2, 2));
+        IllegalArgumentException ex = assertThrows(
+            IllegalArgumentException.class,
+            () -> controller.placeBuilding("road", new GridPosition(2, 2))
+        );
+        assertTrue(ex.getMessage().contains("occupied"), "Error message should mention 'occupied'");
     }
 
     @Test
     @DisplayName("placeBuilding doubles cost during economic crash and succeeds when budget is enough")
     void testPlaceBuilding_economicCrashDoublesCost() throws Exception {
         state.setBudget(5000);
-        setDisasterField("economicCrashTicks", 3); // activate crash
-        // park normal cost = 100, doubled = 200
-        String result = controller.placeBuilding("park", 3, 3);
-        assertNull(result, "Should succeed — budget covers doubled cost");
+        setDisasterField("economicCrashTicks", 3);
+        assertDoesNotThrow(() -> controller.placeBuilding("park", new GridPosition(3, 3)));
         assertEquals(4800, state.getBudget(), 0.01, "Should deduct doubled cost (200)");
     }
 
     @Test
-    @DisplayName("placeBuilding fails when budget insufficient for doubled crash cost")
+    @DisplayName("placeBuilding throws InsufficientBudgetException when budget insufficient for doubled crash cost")
     void testPlaceBuilding_economicCrashInsufficientBudget() throws Exception {
         state.setBudget(150); // park normal = 100, doubled = 200 → not enough
         setDisasterField("economicCrashTicks", 3);
-        String result = controller.placeBuilding("park", 4, 4);
-        assertNotNull(result);
-        assertTrue(result.startsWith("budget:"));
-        assertNull(controller.getBuildingAt(4, 4), "Building must not be placed");
+        InsufficientBudgetException ex = assertThrows(
+            InsufficientBudgetException.class,
+            () -> controller.placeBuilding("park", new GridPosition(4, 4))
+        );
+        assertEquals(150, ex.getBudget());
+        assertEquals(200, ex.getCost());
+        assertNull(controller.getBuildingAt(new GridPosition(4, 4)), "Building must not be placed");
     }
 
     // ---- removeBuilding ----
@@ -94,13 +101,13 @@ class CityControllerTest {
     @DisplayName("removeBuilding removes the building from the grid and returns it")
     void testRemoveBuilding() {
         state.setBudget(5000);
-        controller.placeBuilding("road", 5, 5);
-        assertNotNull(controller.getBuildingAt(5, 5));
+        controller.placeBuilding("road", new GridPosition(5, 5));
+        assertNotNull(controller.getBuildingAt(new GridPosition(5, 5)));
 
-        Building removed = controller.removeBuilding(5, 5);
+        Building removed = controller.removeBuilding(new GridPosition(5, 5));
 
         assertNotNull(removed);
-        assertNull(controller.getBuildingAt(5, 5), "Cell should be empty after removal");
+        assertNull(controller.getBuildingAt(new GridPosition(5, 5)), "Cell should be empty after removal");
     }
 
     // ---- policy ----

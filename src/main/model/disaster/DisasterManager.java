@@ -2,6 +2,7 @@ package model.disaster;
 
 import model.buildings.Building;
 import model.city.CityState;
+import model.grid.GridPosition;
 import model.grid.UrbanGrid;
 
 import java.util.ArrayList;
@@ -18,9 +19,9 @@ public class DisasterManager {
     private static final int ECONOMIC_CRASH_DURATION = 3;
     private static final int FIRE_DURATION            = 1;
 
-    private int heatWaveTicks      = 0;
-    private int economicCrashTicks = 0;
-    private int fireTicks          = 0;
+    private volatile int heatWaveTicks      = 0;
+    private volatile int economicCrashTicks = 0;
+    private volatile int fireTicks          = 0;
 
     private final Random random;
 
@@ -73,7 +74,7 @@ public class DisasterManager {
                 }
                 if (!buildings.isEmpty()) {
                     Building burned = buildings.get(random.nextInt(buildings.size()));
-                    grid.remove(burned.getRow(), burned.getCol());
+                    grid.remove(new GridPosition(burned.getRow(), burned.getCol()));
                     events.add("[FIRE] " + burned.getName() + " at [" + burned.getRow() + "," + burned.getCol() + "] destroyed!");
                 }
             } else if (roll < FIRE_PROB + HEAT_WAVE_PROB) {

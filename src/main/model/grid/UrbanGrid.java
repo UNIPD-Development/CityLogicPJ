@@ -30,28 +30,27 @@ public class UrbanGrid {
                 cells[r][c] = new Cell(r, c);
     }
 
-    // Placement 
+    // Placement
     public void place(Building building) {
-        int r = building.getRow();
-        int c = building.getCol();
-        validateBounds(r, c); // check if the row and column are inside the grid 
-        if (!cells[r][c].isEmpty())
-            throw new IllegalArgumentException("Cell [" + r + "," + c + "] is already occupied.");
-        cells[r][c].setBuilding(building);
+        GridPosition pos = new GridPosition(building.getRow(), building.getCol());
+        validateBounds(pos);
+        if (!cells[pos.row()][pos.col()].isEmpty())
+            throw new IllegalArgumentException("Cell " + pos + " is already occupied.");
+        cells[pos.row()][pos.col()].setBuilding(building);
     }
 
-    public Building remove(int row, int col) {
-        validateBounds(row, col);
-        Building b = cells[row][col].getBuilding();
-        cells[row][col].clear();
+    public Building remove(GridPosition pos) {
+        validateBounds(pos);
+        Building b = cells[pos.row()][pos.col()].getBuilding();
+        cells[pos.row()][pos.col()].clear();
         return b;
     }
 
     // Get Methods
 
-    public Cell getCell(int row, int col) {
-        validateBounds(row, col);
-        return cells[row][col];
+    public Cell getCell(GridPosition pos) {
+        validateBounds(pos);
+        return cells[pos.row()][pos.col()];
     }
 
     public List<Building> getAllBuildings() {
@@ -63,12 +62,12 @@ public class UrbanGrid {
         return result;
     }
 
-   // check if the power source is near 
-    public boolean hasPowerSourceNearby(int row, int col, int radius) {
+   // check if the power source is near
+    public boolean hasPowerSourceNearby(GridPosition pos, int radius) {
         for (int dr = -radius; dr <= radius; dr++) {
             for (int dc = -radius; dc <= radius; dc++) {
-                int nr = row + dr;
-                int nc = col + dc;
+                int nr = pos.row() + dr;
+                int nc = pos.col() + dc;
                 if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE) continue;
                 Building b = cells[nr][nc].getBuilding();
                 if (b != null && b.isPowerSource()) return true;
@@ -85,9 +84,9 @@ public class UrbanGrid {
     }
 
     // Helpers functions
-    private void validateBounds(int r, int c) {
-        if (r < 0 || r >= SIZE || c < 0 || c >= SIZE)
-            throw new IllegalArgumentException("Position [" + r + "," + c + "] out of grid bounds.");
+    private void validateBounds(GridPosition pos) {
+        if (pos.row() < 0 || pos.row() >= SIZE || pos.col() < 0 || pos.col() >= SIZE)
+            throw new IllegalArgumentException("Position " + pos + " out of grid bounds.");
     }
 
     // Prints an ASCII representation of the grid to stdout [DEBUG]
