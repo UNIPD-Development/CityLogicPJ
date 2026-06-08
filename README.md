@@ -137,8 +137,8 @@ All'avvio vengono eseguiti:
 
 
 # 8. Dashboard Web
-
-Con l'applicazione in esecuzione, aprire il browser all'indirizzo:
+Apribile tramite il pulsante da interfaccia (per aggiornamento grafici il tempo impiegato è di 5 secondi dall'apertura della pagina del browser)
+oppure con l'applicazione in esecuzione, aprire il browser all'indirizzo:
 
 ```text
 http://localhost:8080
